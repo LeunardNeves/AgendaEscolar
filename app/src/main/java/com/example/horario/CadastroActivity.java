@@ -1,27 +1,29 @@
 package com.example.horario;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
+import android.util.Patterns;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
-import com.google.android.material.textfield.TextInputEditText;
-
 public class CadastroActivity extends AppCompatActivity {
 
-    private TextInputEditText edtNome;
-    private TextInputEditText edtEmail;
-    private TextInputEditText edtSenha;
-    private TextInputEditText edtConfirmarSenha;
+    private EditText edtNome;
+    private EditText edtEmail;
+    private EditText edtSenha;
+    private EditText edtConfirmarSenha;
 
     private AppCompatButton btnCadastrar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_cadastro);
 
         edtNome = findViewById(R.id.edtNome);
@@ -38,18 +40,21 @@ public class CadastroActivity extends AppCompatActivity {
         TextView txtEntrar =
                 findViewById(R.id.txtEntrar);
 
+        // VOLTAR PARA TELA ANTERIOR
         btnVoltar.setOnClickListener(v -> finish());
 
-        btnCadastrar.setOnClickListener(v -> {
-            validarCadastro();
-        });
+        // CADASTRAR
+        btnCadastrar.setOnClickListener(v -> validarCadastro());
 
+        // JÁ POSSUI CONTA? ENTRAR
         txtEntrar.setOnClickListener(v -> {
-            Toast.makeText(
-                    this,
-                    "Tela de login será implementada.",
-                    Toast.LENGTH_SHORT
-            ).show();
+
+            Intent intent = new Intent(
+                    CadastroActivity.this,
+                    LoginActivity.class
+            );
+
+            startActivity(intent);
         });
     }
 
@@ -78,8 +83,7 @@ public class CadastroActivity extends AppCompatActivity {
         }
 
         if (email.isEmpty() ||
-                !android.util.Patterns.EMAIL_ADDRESS
-                        .matcher(email).matches()) {
+                !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
 
             edtEmail.setError("Informe um e-mail válido.");
             edtEmail.requestFocus();
@@ -104,7 +108,7 @@ public class CadastroActivity extends AppCompatActivity {
 
         Toast.makeText(
                 this,
-                "Dados validados! Cadastro pronto para integrar ao Firebase.",
+                "Dados validados! Próximo passo: salvar no Firebase.",
                 Toast.LENGTH_LONG
         ).show();
     }

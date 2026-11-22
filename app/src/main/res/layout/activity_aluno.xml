@@ -1,393 +1,430 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_gradiente"
-    android:fillViewport="true">
+    android:background="#F8FAFC">
 
-    <LinearLayout
+    <View
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="85dp"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/bg_bottom_wave_light" />
 
-        <RelativeLayout
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:clipToPadding="false">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="25dp">
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="110dp">
 
-            <ImageView
-                android:id="@+id/imgTopCal"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
-                android:background="@drawable/bg_icon_circle_blue"
-                android:padding="10dp"
-                android:src="@drawable/ic_calendar_custom"
-                app:tint="#7B61FF" />
+            <!-- CABEÇALHO -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
 
+                <ImageView
+                    android:id="@+id/btnVoltarAluno"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/ic_arrow_back"
+                    android:padding="10dp"
+                    android:contentDescription="Voltar"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="#1E3A8A" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:text="AGENDA ESCOLAR"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="#1E3A8A" />
+
+            </RelativeLayout>
+
+            <!-- ÍCONE CENTRAL -->
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
-                android:layout_toEndOf="@id/imgTopCal"
-                android:orientation="vertical">
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/ic_calendar_custom"
+                android:gravity="center">
 
-                <TextView
-                    android:id="@+id/txtDataAluno"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Grade do aluno"
-                    android:textColor="#FFFFFF"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    android:id="@+id/imgTopCal"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_calendar_custom"
+                    android:contentDescription="Calendário escolar"
+                    app:tint="#1E40AF" />
 
-                <TextView
-                    android:id="@+id/txtInfoAluno"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="Carregando informações..."
-                    android:textColor="#AEB9D8"
-                    android:textSize="14sp" />
             </LinearLayout>
-        </RelativeLayout>
 
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:cardBackgroundColor="#000B2E"
-            app:cardCornerRadius="40dp"
-            app:cardElevation="0dp">
-
-            <LinearLayout
+            <TextView
+                android:id="@+id/txtDataAluno"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="25dp">
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:text="Minha grade escolar"
+                android:textSize="25sp"
+                android:textStyle="bold"
+                android:textColor="#0F172A" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="20dp"
-                    android:text="Grade de Horário"
-                    android:textColor="#FFFFFF"
-                    android:textSize="21sp"
-                    android:textStyle="bold" />
+            <TextView
+                android:id="@+id/txtInfoAluno"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Carregando informações..."
+                android:textSize="14sp"
+                android:textColor="#64748B" />
 
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/cardSegunda"
+            <!-- TÍTULO DA GRADE -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="36dp"
+                android:layout_marginBottom="16dp"
+                android:text="Grade de horários"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:textColor="#1E3A8A" />
+
+            <!-- SEGUNDA -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardSegunda"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginBottom="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="75dp"
-                    android:layout_marginBottom="12dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="#081B55"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp">
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="18dp">
 
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:paddingHorizontal="20dp">
+                    <ImageView
+                        android:id="@+id/i1"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/ic_calendar_custom"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_calendar_custom"
+                        app:tint="#1E40AF" />
 
-                        <ImageView
-                            android:id="@+id/i1"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:layout_centerVertical="true"
-                            android:background="@drawable/bg_icon_circle_blue"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_calendar_custom"
-                            app:tint="#7B61FF" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:layout_marginStart="18dp"
-                            android:layout_toEndOf="@id/i1"
-                            android:text="Segunda-feira"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
-                            android:src="@drawable/ic_chevron_right_custom"
-                            app:tint="#7B61FF" />
-                    </RelativeLayout>
-                </androidx.cardview.widget.CardView>
-
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/cardTerca"
-                    android:layout_width="match_parent"
-                    android:layout_height="75dp"
-                    android:layout_marginBottom="12dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="#081B55"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp">
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:paddingHorizontal="20dp">
-
-                        <ImageView
-                            android:id="@+id/i2"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:layout_centerVertical="true"
-                            android:background="@drawable/bg_icon_circle_blue"
-                            android:padding="8dp"
-                            app:tint="#7B61FF"
-                            android:src="@drawable/ic_calendar_custom" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:layout_marginStart="18dp"
-                            android:layout_toEndOf="@id/i2"
-                            android:text="Terça-feira"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
-                            android:src="@drawable/ic_chevron_right_custom"
-                            app:tint="#7B61FF" />
-                    </RelativeLayout>
-                </androidx.cardview.widget.CardView>
-
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/cardQuarta"
-                    android:layout_width="match_parent"
-                    android:layout_height="75dp"
-                    android:layout_marginBottom="12dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="#081B55"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp">
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:paddingHorizontal="20dp">
-
-                        <ImageView
-                            android:id="@+id/i3"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:layout_centerVertical="true"
-                            android:background="@drawable/bg_icon_circle_blue"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_calendar_custom"
-                            app:tint="#7B61FF" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:layout_marginStart="18dp"
-                            android:layout_toEndOf="@id/i3"
-                            android:text="Quarta-feira"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
-                            android:src="@drawable/ic_chevron_right_custom"
-                            app:tint="#7B61FF" />
-                    </RelativeLayout>
-                </androidx.cardview.widget.CardView>
-
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/cardQuinta"
-                    android:layout_width="match_parent"
-                    android:layout_height="75dp"
-                    android:layout_marginBottom="12dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="#081B55"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp">
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:paddingHorizontal="20dp">
-
-                        <ImageView
-                            android:id="@+id/i4"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:layout_centerVertical="true"
-                            android:background="@drawable/bg_icon_circle_blue"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_calendar_custom"
-                            app:tint="#7B61FF" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:layout_marginStart="18dp"
-                            android:layout_toEndOf="@id/i4"
-                            android:text="Quinta-feira"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
-                            android:src="@drawable/ic_chevron_right_custom"
-                            app:tint="#7B61FF" />
-                    </RelativeLayout>
-                </androidx.cardview.widget.CardView>
-
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/cardSexta"
-                    android:layout_width="match_parent"
-                    android:layout_height="75dp"
-                    android:layout_marginBottom="30dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="#081B55"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="0dp">
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:paddingHorizontal="20dp">
-
-                        <ImageView
-                            android:id="@+id/i5"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:layout_centerVertical="true"
-                            android:background="@drawable/bg_icon_circle_blue"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_calendar_custom"
-                            app:tint="#7B61FF" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:layout_marginStart="18dp"
-                            android:layout_toEndOf="@id/i5"
-                            android:text="Sexta-feira"
-                            android:textColor="#FFFFFF"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
-                            android:src="@drawable/ic_chevron_right_custom"
-                            app:tint="#7B61FF" />
-                    </RelativeLayout>
-                </androidx.cardview.widget.CardView>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:text="Avisos"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/cardAviso"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="#081B55"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp">
-
-                    <RelativeLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:padding="18dp">
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:text="Segunda-feira"
+                        android:textColor="#0F172A"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
 
-                        <ImageView
-                            android:id="@+id/warn"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_centerVertical="true"
-                            android:background="@drawable/bg_icon_circle_blue"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_info_custom"
-                            app:tint="#7B61FF" />
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_chevron_right_custom"
+                        app:tint="#1E40AF" />
 
-                        <LinearLayout
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- TERÇA -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardTerca"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginBottom="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="18dp">
+
+                    <ImageView
+                        android:id="@+id/i2"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/ic_calendar_custom"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_calendar_custom"
+                        app:tint="#1E40AF" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:text="Terça-feira"
+                        android:textColor="#0F172A"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_chevron_right_custom"
+                        app:tint="#1E40AF" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- QUARTA -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardQuarta"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginBottom="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="18dp">
+
+                    <ImageView
+                        android:id="@+id/i3"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/ic_calendar_custom"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_calendar_custom"
+                        app:tint="#1E40AF" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:text="Quarta-feira"
+                        android:textColor="#0F172A"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_chevron_right_custom"
+                        app:tint="#1E40AF" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- QUINTA -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardQuinta"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginBottom="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="18dp">
+
+                    <ImageView
+                        android:id="@+id/i4"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/ic_calendar_custom"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_calendar_custom"
+                        app:tint="#1E40AF" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:text="Quinta-feira"
+                        android:textColor="#0F172A"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_chevron_right_custom"
+                        app:tint="#1E40AF" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- SEXTA -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardSexta"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginBottom="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="18dp">
+
+                    <ImageView
+                        android:id="@+id/i5"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/ic_calendar_custom"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_calendar_custom"
+                        app:tint="#1E40AF" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:text="Sexta-feira"
+                        android:textColor="#0F172A"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:src="@drawable/ic_chevron_right_custom"
+                        app:tint="#1E40AF" />
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- AVISOS -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="14dp"
+                android:text="Avisos"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:textColor="#1E3A8A" />
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardAviso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:padding="18dp">
+
+                    <ImageView
+                        android:id="@+id/warn"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/ic_calendar_custom"
+                        android:padding="9dp"
+                        android:src="@drawable/ic_info_custom"
+                        app:tint="#1E40AF" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="14dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/txtTituloAviso"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="14dp"
-                            android:layout_toEndOf="@id/warn"
-                            android:orientation="vertical">
+                            android:text="Nenhum aviso no momento"
+                            android:textColor="#1E3A8A"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
 
-                            <TextView
-                                android:id="@+id/txtTituloAviso"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Nenhum aviso no momento"
-                                android:textColor="#7B61FF"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
+                        <TextView
+                            android:id="@+id/txtDescricaoAviso"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="Carregando avisos..."
+                            android:textColor="#475569"
+                            android:textSize="13sp" />
 
-                            <TextView
-                                android:id="@+id/txtDescricaoAviso"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text=""
-                                android:textColor="#FFFFFF"
-                                android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/txtDataAviso"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="end"
+                            android:text="Hoje"
+                            android:textColor="#94A3B8"
+                            android:textSize="12sp" />
 
-                            <TextView
-                                android:id="@+id/txtDataAviso"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="end"
-                                android:layout_marginTop="5dp"
-                                android:text="Hoje"
-                                android:textColor="#AEB9D8"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-                    </RelativeLayout>
-                </androidx.cardview.widget.CardView>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
 
-            </LinearLayout>
-        </androidx.cardview.widget.CardView>
-    </LinearLayout>
-</ScrollView>
+        </LinearLayout>
+    </ScrollView>
+</RelativeLayout>

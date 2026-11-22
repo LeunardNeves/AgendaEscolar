@@ -1,16 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.AppHorarioEscolar" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Força a barra de status lá de cima a usar a cor escura do seu app -->
-        <item name="android:statusBarColor">@color/bg_midnight</item>
 
-        <!-- Garante que os ícones (bateria, wi-fi, hora) fiquem brancos/claros no fundo escuro -->
-        <item name="android:windowLightStatusBar">false</item>
+    <!-- TEMA BASE DO AGENDA ESCOLAR -->
+    <style
+        name="Base.Theme.AppHorarioEscolar"
+        parent="Theme.Material3.DayNight.NoActionBar">
 
-        <!-- Evita que o Material 3 pinte a barra com tons roxos dinâmicos -->
-        <item name="colorPrimary">@color/bg_midnight</item>
-        <item name="colorSurface">@color/bg_midnight</item>
+        <!-- CORES PRINCIPAIS -->
+        <item name="colorPrimary">#1E40AF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+
+        <item name="colorPrimaryContainer">#DBEAFE</item>
+        <item name="colorOnPrimaryContainer">#1E3A8A</item>
+
+        <!-- CORES SECUNDÁRIAS -->
+        <item name="colorSecondary">#2563EB</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+
+        <item name="colorSecondaryContainer">#DBEAFE</item>
+        <item name="colorOnSecondaryContainer">#1E3A8A</item>
+
+        <!-- FUNDO DAS TELAS -->
+        <item name="android:windowBackground">#F8FAFC</item>
+
+        <!-- SUPERFÍCIES DOS COMPONENTES -->
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#0F172A</item>
+
+        <!-- BARRA SUPERIOR DO CELULAR -->
+        <item name="android:statusBarColor">#F8FAFC</item>
+
+        <!-- ÍCONES ESCUROS NA BARRA SUPERIOR -->
+        <item name="android:windowLightStatusBar">true</item>
+
+        <!-- BARRA INFERIOR DO CELULAR -->
+        <item name="android:navigationBarColor">#F8FAFC</item>
+
+        <!-- ÍCONES ESCUROS NA BARRA INFERIOR -->
+        <item name="android:windowLightNavigationBar">true</item>
+
+        <!-- DESATIVAR A ACTIONBAR PADRÃO -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+
     </style>
 
-    <style name="Theme.AppHorarioEscolar" parent="Base.Theme.AppHorarioEscolar" />
+    <!-- NOME ORIGINAL DO TEMA -->
+    <style
+        name="Theme.AppHorarioEscolar"
+        parent="Base.Theme.AppHorarioEscolar" />
+
+    <!-- NOME UTILIZADO PELO ANDROID MANIFEST -->
+    <style
+        name="Theme.Horario"
+        parent="Base.Theme.AppHorarioEscolar" />
+
 </resources>

@@ -33,14 +33,15 @@
             <!-- BARRA SUPERIOR -->
             <RelativeLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp">
+                android:layout_height="54dp">
 
                 <!-- BOTÃO VOLTAR -->
                 <ImageView
-                    android:id="@+id/btnVoltarEscola"
+                    android:id="@+id/btnVoltarBuscar"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
                     android:padding="10dp"
                     android:src="@drawable/ic_arrow_back"
                     android:contentDescription="Voltar"
@@ -48,31 +49,31 @@
                     android:focusable="true"
                     app:tint="#1E3A8A" />
 
-                <!-- BOTÃO LER QR CODE -->
+                <!-- BOTÃO QR CODE -->
                 <LinearLayout
                     android:id="@+id/btnLerQrCode"
-                    android:layout_width="match_parent"
+                    android:layout_width="54dp"
                     android:layout_height="54dp"
-                    android:layout_marginTop="25dp"
-                    android:gravity="end"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:gravity="center"
                     android:orientation="horizontal"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:contentDescription="Ler QR Code">
 
                     <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
                         android:src="@drawable/ic_qr_code_blue"
-                        android:contentDescription="@null" />
+                        android:contentDescription="@null"
+                        app:tint="#1E40AF" />
 
                 </LinearLayout>
 
             </RelativeLayout>
 
             <!-- ILUSTRAÇÃO DA ESCOLA -->
-
-            <!-- TÍTULO -->
-
             <ImageView
                 android:id="@+id/imgEscola"
                 android:layout_width="match_parent"
@@ -82,6 +83,7 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ilustracao_escola" />
 
+            <!-- TÍTULO -->
             <TextView
                 android:id="@+id/txtTituloEscola"
                 android:layout_width="match_parent"
@@ -104,7 +106,7 @@
                 android:textColor="#475569"
                 android:textSize="15sp" />
 
-            <!-- RÓTULO -->
+            <!-- RÓTULO DO CÓDIGO -->
             <TextView
                 android:id="@+id/txtLabelCodigo"
                 android:layout_width="match_parent"
@@ -127,13 +129,15 @@
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp">
 
+                <!-- ÍCONE DA ESCOLA -->
                 <ImageView
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_school_blue"
-                    android:contentDescription="Código da escola"
+                    android:contentDescription="@null"
                     app:tint="#1E40AF" />
 
+                <!-- DIGITAR CÓDIGO -->
                 <EditText
                     android:id="@+id/edtCodigoEscola"
                     android:layout_width="0dp"

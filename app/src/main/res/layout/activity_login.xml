@@ -1,92 +1,220 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#020A22"
-    android:fillViewport="true">
+    android:background="#F8FAFC">
 
-    <LinearLayout
+    <!-- ONDA AZUL INFERIOR -->
+    <View
+        android:id="@+id/ondaInferior"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:padding="24dp">
+        android:layout_height="85dp"
+        android:layout_alignParentBottom="true"
+        android:background="@drawable/bg_bottom_wave_light" />
 
-        <ImageView
-            android:layout_width="260dp"
-            android:layout_height="120dp"
-            android:layout_marginTop="32dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/logo" />
+    <!-- CONTEÚDO PRINCIPAL -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:clipToPadding="false">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:gravity="center"
-            android:text="ACESSO\nADMINISTRATIVO"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:lineSpacingExtra="2dp" />
+            android:orientation="vertical"
+            android:paddingStart="30dp"
+            android:paddingEnd="30dp"
+            android:paddingTop="32dp"
+            android:paddingBottom="110dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="Entre com o e-mail e senha cadastrados no sistema."
-            android:textColor="#AEB9D8"
-            android:textSize="14sp" />
+            <!-- BARRA SUPERIOR -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp">
 
-        <EditText
-            android:id="@+id/editUsuario"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="36dp"
-            android:background="@drawable/bg_input_neon"
-            android:drawableStart="@drawable/ic_person"
-            android:drawableTint="#7B61FF"
-            android:drawablePadding="12dp"
-            android:hint="E-mail Administrativo"
-            android:inputType="textEmailAddress"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
-            android:textSize="15sp" />
+                <!-- BOTÃO VOLTAR -->
+                <ImageView
+                    android:id="@+id/btnVoltarLogin"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:padding="10dp"
+                    android:src="@drawable/ic_arrow_back"
+                    android:contentDescription="Voltar"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:tint="#1E3A8A" />
 
-        <EditText
-            android:id="@+id/editSenha"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_input_neon"
-            android:drawableStart="@drawable/ic_lock"
-            android:drawableTint="#7B61FF"
-            android:drawablePadding="12dp"
-            android:hint="Senha"
-            android:inputType="textPassword"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
-            android:textSize="15sp" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:text="AGENDA ESCOLAR"
+                    android:textColor="#1E3A8A"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEntrar"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginTop="32dp"
-            android:text="ENTRAR"
-            android:drawableTint="#7B61FF"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            app:backgroundTint="#7B61FF"
-            app:cornerRadius="28dp" />
+            </RelativeLayout>
 
-    </LinearLayout>
-</ScrollView>
+            <!-- ÍCONE DO LOGIN -->
+            <LinearLayout
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="35dp"
+                android:background="@drawable/ilustracao_escola"
+                android:gravity="center">
+
+                <ImageView
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:contentDescription="Agenda Escolar"
+                    app:tint="#1E40AF" />
+
+            </LinearLayout>
+
+            <!-- TÍTULO -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center"
+                android:text="Bem-vindo de volta!"
+                android:textColor="#0F172A"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <!-- SUBTÍTULO -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Entre com suas credenciais para acessar o Agenda Escolar."
+                android:textColor="#64748B"
+                android:textSize="15sp" />
+
+            <!-- LABEL E-MAIL -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="38dp"
+                android:layout_marginStart="12dp"
+                android:text="E-mail"
+                android:textColor="#1E3A8A"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- CAMPO E-MAIL -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_campo_cadastro"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_person"
+                    android:contentDescription="@null"
+                    app:tint="#1E40AF" />
+
+                <EditText
+                    android:id="@+id/editUsuario"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:background="@android:color/transparent"
+                    android:hint="Digite seu e-mail"
+                    android:inputType="textEmailAddress"
+                    android:singleLine="true"
+                    android:textColor="#0F172A"
+                    android:textColorHint="#94A3B8"
+                    android:textSize="15sp" />
+
+            </LinearLayout>
+
+            <!-- LABEL SENHA -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginStart="12dp"
+                android:text="Senha"
+                android:textColor="#1E3A8A"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <!-- CAMPO SENHA -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_campo_cadastro"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_lock"
+                    android:contentDescription="@null"
+                    app:tint="#1E40AF" />
+
+                <EditText
+                    android:id="@+id/editSenha"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:background="@android:color/transparent"
+                    android:hint="Digite sua senha"
+                    android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:textColor="#0F172A"
+                    android:textColorHint="#94A3B8"
+                    android:textSize="15sp" />
+
+            </LinearLayout>
+
+            <!-- BOTÃO ENTRAR -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEntrar"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="32dp"
+                android:text="Entrar"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                app:backgroundTint="#1E40AF"
+                app:cornerRadius="16dp" />
+
+            <!-- RODAPÉ -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:gravity="center"
+                android:text="Acesse sua instituição com segurança"
+                android:textColor="#94A3B8"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</RelativeLayout>

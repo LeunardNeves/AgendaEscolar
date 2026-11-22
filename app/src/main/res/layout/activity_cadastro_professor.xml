@@ -1,164 +1,287 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#020A22"
+    android:background="#F8FAFC"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="60dp">
 
+        <!-- CABEÇALHO -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="52dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVoltar"
-                android:layout_width="130dp"
-                android:layout_height="48dp"
-                android:text="VOLTAR"
+                android:layout_width="100dp"
+                android:layout_height="46dp"
+                android:text="← Voltar"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                android:textColor="#1E40AF"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                app:backgroundTint="#071642"
-                app:cornerRadius="24dp"
-                app:strokeColor="#2962FF"
+                app:backgroundTint="#EFF6FF"
+                app:cornerRadius="16dp"
+                app:strokeColor="#BFDBFE"
                 app:strokeWidth="1dp" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="CADASTRO DE\nDOCENTE"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                android:gravity="end|center_vertical"
+                android:text="AGENDA ESCOLAR"
+                android:textColor="#1E3A8A"
+                android:textSize="12sp"
                 android:textStyle="bold" />
+
         </LinearLayout>
+
+        <!-- TÍTULO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:text="Cadastro de professor"
+            android:textColor="#0F172A"
+            android:textSize="27sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Cadastre docentes e organize suas disciplinas, turmas e horários."
+            android:textColor="#64748B"
+            android:textSize="14sp" />
+
+        <!-- DADOS DO PROFESSOR -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="14dp"
+            android:text="Dados do professor"
+            android:textColor="#1E3A8A"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Nome completo"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editNomeProfessor"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_input_neon"
+            android:background="@drawable/bg_campo_cadastro"
             android:hint="Digite o nome do professor"
-            android:inputType="textPersonName"
+            android:inputType="textPersonName|textCapWords"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
+
+        <!-- VINCULAÇÃO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="8dp"
+            android:text="Vincular à grade escolar"
+            android:textColor="#1E3A8A"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Selecione o curso, a disciplina, o turno, o dia e o horário."
+            android:textColor="#64748B"
+            android:textSize="13sp" />
+
+        <!-- CURSO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Curso / Ano"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/dropCurso"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_input_neon"
+            android:background="@drawable/bg_campo_cadastro"
             android:hint="Pesquise ou selecione o curso/ano"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
+
+        <!-- MATÉRIA -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="Disciplina"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/dropMateria"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_input_neon"
-            android:hint="Pesquise ou selecione a matéria"
+            android:background="@drawable/bg_campo_cadastro"
+            android:hint="Pesquise ou selecione a disciplina"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
+
+        <!-- TURNO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="Turno"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/dropTurno"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_input_neon"
-            android:hint="Pesquise ou selecione o turno"
+            android:background="@drawable/bg_campo_cadastro"
+            android:hint="Selecione o turno"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
+
+        <!-- DIA -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="Dia da semana"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/dropDia"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_input_neon"
-            android:hint="Pesquise ou selecione o dia"
+            android:background="@drawable/bg_campo_cadastro"
+            android:hint="Selecione o dia da semana"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
+
+        <!-- HORÁRIO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="Horário"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/dropHorario"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_input_neon"
-            android:hint="Pesquise ou selecione o horário"
+            android:background="@drawable/bg_campo_cadastro"
+            android:hint="Selecione o horário"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
 
-        <Button
+        <!-- ADICIONAR VÍNCULO -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAdicionarVinculo"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_btn_verde"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="+ ADICIONAR VÍNCULO"
+            android:layout_height="58dp"
+            android:layout_marginTop="26dp"
+            android:text="+ Adicionar vínculo"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textColor="#1E40AF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="#DBEAFE"
+            app:cornerRadius="18dp"
+            app:strokeColor="#93C5FD"
+            app:strokeWidth="1dp" />
 
+        <!-- VÍNCULOS ADICIONADOS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
+            android:layout_marginTop="28dp"
             android:background="@drawable/bg_card_vinculos_moderno"
             android:orientation="vertical"
             android:padding="18dp">
 
             <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Vínculos adicionados"
+                android:textColor="#1E3A8A"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/textTotalVinculos"
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_badge_vinculo"
                 android:gravity="center"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:text="0 vínculo"
-                android:textColor="#16E0C4"
+                android:textColor="#1E40AF"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -166,20 +289,24 @@
                 android:id="@+id/layoutVinculos"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical" />
+
         </LinearLayout>
 
-        <Button
+        <!-- SALVAR -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSalvarProfessor"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:layout_marginTop="28dp"
-            android:background="@drawable/bg_btn_roxo"
-            android:text="SALVAR PROFESSOR"
+            android:layout_marginTop="30dp"
+            android:text="Salvar professor"
+            android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:backgroundTint="#1E40AF"
+            app:cornerRadius="18dp" />
 
     </LinearLayout>
 </ScrollView>

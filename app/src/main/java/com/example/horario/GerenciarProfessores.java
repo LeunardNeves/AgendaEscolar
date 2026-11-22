@@ -1,6 +1,5 @@
 package com.example.horario;
 
-import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -14,243 +13,341 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
-import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class GerenciarProfessores extends AppCompatActivity {
+
+    private static final int AZUL = Color.rgb(30, 64, 175);
+    private static final int TEXTO = Color.rgb(15, 23, 42);
+    private static final int CINZA = Color.rgb(100, 116, 139);
+    private static final int VERMELHO = Color.rgb(220, 38, 38);
 
     private MaterialButton btnVoltar;
     private EditText editPesquisarProfessor;
     private LinearLayout layoutProfessores;
     private TextView textTotalProfessores;
+
     private FirebaseFirestore db;
+    private ListenerRegistration listenerProfessores;
 
-    private final ArrayList<Map<String, Object>> listaProfessores = new ArrayList<>();
-    private final ArrayList<Map<String, Object>> listaFiltradaProfessores = new ArrayList<>();
+    private final ArrayList<Map<String, Object>>
+            listaProfessores = new ArrayList<>();
 
-    private final int ID_BOTAO_MENU = 1001;
-    private final int ID_BOTAO_EDITAR_VINCULO = 1002;
-    private final int ID_BOTAO_EXCLUIR_VINCULO = 1003;
+    private final ArrayList<Map<String, Object>>
+            listaFiltradaProfessores = new ArrayList<>();
+
+    private final Map<String, Boolean> estadoExpansao =
+            new HashMap<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        AppCompatDelegate.setDefaultNightMode(
+                AppCompatDelegate.MODE_NIGHT_NO
+        );
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gerenciar_professores);
 
         db = FirebaseFirestore.getInstance();
 
         btnVoltar = findViewById(R.id.btnVoltar);
-        editPesquisarProfessor = findViewById(R.id.editPesquisarProfessor);
-        layoutProfessores = findViewById(R.id.layoutProfessores);
-        textTotalProfessores = findViewById(R.id.textTotalProfessores);
+        editPesquisarProfessor =
+                findViewById(R.id.editPesquisarProfessor);
+
+        layoutProfessores =
+                findViewById(R.id.layoutProfessores);
+
+        textTotalProfessores =
+                findViewById(R.id.textTotalProfessores);
 
         btnVoltar.setOnClickListener(v -> finish());
 
-        editPesquisarProfessor.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+        editPesquisarProfessor.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(
+                            CharSequence s, int start,
+                            int count, int after
+                    ) {}
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filtrarProfessores(s.toString());
-            }
+                    @Override
+                    public void onTextChanged(
+                            CharSequence s, int start,
+                            int before, int count
+                    ) {
+                        filtrarProfessores(s.toString());
+                    }
 
-            @Override
-            public void afterTextChanged(Editable s) {}
-        });
+                    @Override
+                    public void afterTextChanged(Editable s) {}
+                }
+        );
 
         carregarProfessores();
     }
 
+    // =====================================================
+    // FIREBASE - CARREGAR PROFESSORES
+    // =====================================================
     private void carregarProfessores() {
-        db.collection("grade")
-                .addSnapshotListener((queryDocumentSnapshots, error) -> {
-                    if (error != null) {
-                        Toast.makeText(this, "Erro ao carregar professores: " + error.getMessage(), Toast.LENGTH_LONG).show();
+        listenerProfessores = db.collection("grade")
+                .addSnapshotListener((documentos, erro) -> {
+                    if (erro != null) {
+                        mensagem("Erro ao carregar: " + erro.getMessage());
                         return;
                     }
 
-                    if (queryDocumentSnapshots == null) return;
+                    if (documentos == null) return;
 
                     listaProfessores.clear();
 
-                    HashMap<String, Map<String, Object>> professoresUnicos = new HashMap<>();
+                    Map<String, Map<String, Object>> unicos =
+                            new HashMap<>();
 
-                    for (QueryDocumentSnapshot documento : queryDocumentSnapshots) {
-                        String idDocumento = documento.getId();
+                    for (QueryDocumentSnapshot documento : documentos) {
                         String nome = documento.getString("Professor");
 
                         if (nome == null || nome.trim().isEmpty()) {
                             continue;
                         }
 
-                        String chaveProfessor = nome.trim().toLowerCase();
+                        nome = nome.trim();
+
+                        String chave = nome.toLowerCase(Locale.ROOT);
 
                         Map<String, String> vinculo = new HashMap<>();
-                        vinculo.put("idDoc", idDocumento);
-                        vinculo.put("curso", valorSeguro(documento.getString("Curso")));
-                        vinculo.put("disciplina", valorSeguro(documento.getString("Disciplina")));
-                        vinculo.put("turno", valorSeguro(documento.getString("Turno")));
-                        vinculo.put("dia", valorSeguro(documento.getString("Dia")));
-                        vinculo.put("horario", valorSeguro(documento.getString("Horario")));
 
-                        if (!professoresUnicos.containsKey(chaveProfessor)) {
-                            Map<String, Object> professor = new HashMap<>();
-                            ArrayList<Map<String, String>> vinculos = new ArrayList<>();
-                            vinculos.add(vinculo);
+                        vinculo.put("idDoc", documento.getId());
+                        vinculo.put("curso",
+                                valorSeguro(documento.getString("Curso")));
+                        vinculo.put("disciplina",
+                                valorSeguro(documento.getString("Disciplina")));
+                        vinculo.put("turno",
+                                valorSeguro(documento.getString("Turno")));
+                        vinculo.put("dia",
+                                valorSeguro(documento.getString("Dia")));
+                        vinculo.put("horario",
+                                valorSeguro(documento.getString("Horario")));
+
+                        if (!unicos.containsKey(chave)) {
+                            Map<String, Object> professor =
+                                    new HashMap<>();
 
                             professor.put("nome", nome);
-                            professor.put("expandido", false);
+                            professor.put("chave", chave);
+
+                            ArrayList<Map<String, String>> vinculos =
+                                    new ArrayList<>();
+
                             professor.put("vinculos", vinculos);
-
-                            professoresUnicos.put(chaveProfessor, professor);
-                        } else {
-                            Map<String, Object> professor = professoresUnicos.get(chaveProfessor);
-
-                            if (professor != null) {
-                                @SuppressWarnings("unchecked")
-                                ArrayList<Map<String, String>> vinculos =
-                                        (ArrayList<Map<String, String>>) professor.get("vinculos");
-
-                                if (vinculos != null) {
-                                    vinculos.add(vinculo);
-                                }
-                            }
+                            unicos.put(chave, professor);
                         }
+
+                        @SuppressWarnings("unchecked")
+                        ArrayList<Map<String, String>> vinculos =
+                                (ArrayList<Map<String, String>>)
+                                        unicos.get(chave).get("vinculos");
+
+                        vinculos.add(vinculo);
                     }
 
-                    listaProfessores.addAll(professoresUnicos.values());
-                    filtrarProfessores(editPesquisarProfessor.getText().toString());
+                    listaProfessores.addAll(unicos.values());
+
+                    Collections.sort(listaProfessores, (a, b) ->
+                            String.valueOf(a.get("nome"))
+                                    .compareToIgnoreCase(
+                                            String.valueOf(b.get("nome"))
+                                    )
+                    );
+
+                    filtrarProfessores(
+                            editPesquisarProfessor.getText().toString()
+                    );
                 });
     }
 
+    // =====================================================
+    // PESQUISAR PROFESSORES
+    // =====================================================
     private void filtrarProfessores(String texto) {
         listaFiltradaProfessores.clear();
 
-        String busca = texto.toLowerCase().trim();
+        String busca = texto.toLowerCase(Locale.ROOT).trim();
 
-        if (busca.isEmpty()) {
-            listaFiltradaProfessores.addAll(listaProfessores);
-        } else {
-            for (Map<String, Object> professor : listaProfessores) {
-                String nome = String.valueOf(professor.get("nome")).toLowerCase();
+        for (Map<String, Object> professor : listaProfessores) {
+            String nome = String.valueOf(
+                    professor.get("nome")
+            ).toLowerCase(Locale.ROOT);
 
-                if (nome.contains(busca)) {
-                    listaFiltradaProfessores.add(professor);
-                }
+            if (busca.isEmpty() || nome.contains(busca)) {
+                listaFiltradaProfessores.add(professor);
             }
         }
 
         mostrarProfessoresNaTela();
     }
 
+    // =====================================================
+    // CARTÕES DOS PROFESSORES
+    // =====================================================
     private void mostrarProfessoresNaTela() {
         layoutProfessores.removeAllViews();
 
         int total = listaFiltradaProfessores.size();
-        textTotalProfessores.setText(total == 1 ? "1 professor" : total + " professores");
 
-        if (listaFiltradaProfessores.isEmpty()) {
+        textTotalProfessores.setText(
+                total == 1 ? "1 professor" : total + " professores"
+        );
+
+        if (total == 0) {
             TextView vazio = new TextView(this);
+
             vazio.setText("Nenhum professor encontrado.");
-            vazio.setTextColor(Color.parseColor("#8F9BBC"));
-            vazio.setGravity(Gravity.CENTER);
+            vazio.setTextColor(CINZA);
             vazio.setTextSize(14);
-            vazio.setPadding(dp(30), dp(60), dp(30), dp(60));
-            vazio.setBackground(criarFundo("#0B1536", "#1E3A8A", 24));
+            vazio.setGravity(Gravity.CENTER);
+
+            vazio.setPadding(
+                    dp(20), dp(36), dp(20), dp(36)
+            );
+
+            vazio.setBackground(
+                    criarFundo("#FFFFFF", "#E2E8F0", 18)
+            );
+
             layoutProfessores.addView(vazio);
             return;
         }
 
-        for (Map<String, Object> professor : listaFiltradaProfessores) {
+        for (Map<String, Object> professor :
+                listaFiltradaProfessores) {
+
             String nome = String.valueOf(professor.get("nome"));
-            boolean expandido = Boolean.TRUE.equals(professor.get("expandido"));
+            String chave = String.valueOf(professor.get("chave"));
+
+            boolean expandido = Boolean.TRUE.equals(
+                    estadoExpansao.get(chave)
+            );
 
             @SuppressWarnings("unchecked")
             ArrayList<Map<String, String>> vinculos =
-                    (ArrayList<Map<String, String>>) professor.get("vinculos");
+                    (ArrayList<Map<String, String>>)
+                            professor.get("vinculos");
 
-            if (vinculos == null) vinculos = new ArrayList<>();
+            if (vinculos == null) {
+                vinculos = new ArrayList<>();
+            }
 
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(18), dp(18), dp(18), dp(14));
-            card.setBackground(criarFundo("#0B1536", "#1E3A8A", 28));
 
-            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
+            card.setPadding(
+                    dp(16), dp(18), dp(16), dp(16)
             );
-            cardParams.setMargins(0, 0, 0, dp(16));
+
+            card.setBackground(
+                    criarFundo("#FFFFFF", "#E2E8F0", 20)
+            );
+
+            LinearLayout.LayoutParams cardParams =
+                    new LinearLayout.LayoutParams(
+                            -1, -2
+                    );
+
+            cardParams.setMargins(0, 0, 0, dp(14));
             card.setLayoutParams(cardParams);
 
-            RelativeLayout header = new RelativeLayout(this);
+            // CABEÇALHO
+            LinearLayout cabecalho = new LinearLayout(this);
+            cabecalho.setOrientation(LinearLayout.HORIZONTAL);
+            cabecalho.setGravity(Gravity.CENTER_VERTICAL);
 
-            LinearLayout areaNome = new LinearLayout(this);
-            areaNome.setOrientation(LinearLayout.HORIZONTAL);
-            areaNome.setGravity(Gravity.CENTER_VERTICAL);
-
-            RelativeLayout.LayoutParams areaNomeParams = new RelativeLayout.LayoutParams(
-                    RelativeLayout.LayoutParams.MATCH_PARENT,
-                    RelativeLayout.LayoutParams.WRAP_CONTENT
+            ImageView icone = new ImageView(this);
+            icone.setImageResource(
+                    R.drawable.ic_professor_custom
             );
-            areaNomeParams.addRule(RelativeLayout.LEFT_OF, ID_BOTAO_MENU);
-            areaNome.setLayoutParams(areaNomeParams);
 
-            ImageView icProfessor = new ImageView(this);
-            icProfessor.setImageResource(R.drawable.ic_professor_custom);
-            icProfessor.setColorFilter(Color.parseColor("#16E0C4"));
-            icProfessor.setBackground(criarFundo("#111F4D", "#16E0C4", 50));
-            icProfessor.setPadding(dp(9), dp(9), dp(9), dp(9));
+            icone.setColorFilter(AZUL);
 
-            LinearLayout.LayoutParams icParams = new LinearLayout.LayoutParams(dp(46), dp(46));
-            icParams.setMargins(0, 0, dp(14), 0);
-            icProfessor.setLayoutParams(icParams);
+            icone.setBackground(
+                    criarFundo("#DBEAFE", "#DBEAFE", 16)
+            );
+
+            icone.setPadding(
+                    dp(10), dp(10), dp(10), dp(10)
+            );
+
+            LinearLayout.LayoutParams iconeParams =
+                    new LinearLayout.LayoutParams(
+                            dp(48), dp(48)
+                    );
+
+            iconeParams.setMargins(0, 0, dp(12), 0);
+            cabecalho.addView(icone, iconeParams);
+
+            LinearLayout areaTexto = new LinearLayout(this);
+            areaTexto.setOrientation(LinearLayout.VERTICAL);
 
             TextView txtNome = new TextView(this);
             txtNome.setText(nome);
-            txtNome.setTextColor(Color.WHITE);
-            txtNome.setTextSize(18);
+            txtNome.setTextColor(TEXTO);
+            txtNome.setTextSize(16);
             txtNome.setTypeface(null, Typeface.BOLD);
-            txtNome.setSingleLine(false);
-            txtNome.setMaxLines(2);
-            txtNome.setLayoutParams(new LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1
-            ));
+            txtNome.setMaxLines(3);
 
-            ImageButton btnMenu = new ImageButton(this);
-            btnMenu.setId(ID_BOTAO_MENU);
-            btnMenu.setImageResource(R.drawable.ic_more_vertical_custom);
-            btnMenu.setBackground(criarFundo("#111F4D", "#2962FF", 50));
-            btnMenu.setColorFilter(Color.WHITE);
-            btnMenu.setPadding(dp(10), dp(10), dp(10), dp(10));
+            TextView txtQuantidade = new TextView(this);
+            txtQuantidade.setText(
+                    vinculos.size() == 1
+                            ? "1 vínculo cadastrado"
+                            : vinculos.size() + " vínculos cadastrados"
+            );
 
-            RelativeLayout.LayoutParams menuParams = new RelativeLayout.LayoutParams(dp(42), dp(42));
-            menuParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-            menuParams.addRule(RelativeLayout.CENTER_VERTICAL);
-            btnMenu.setLayoutParams(menuParams);
+            txtQuantidade.setTextColor(CINZA);
+            txtQuantidade.setTextSize(12);
+            txtQuantidade.setPadding(0, dp(4), 0, 0);
 
-            ArrayList<Map<String, String>> finalVinculos = vinculos;
+            areaTexto.addView(txtNome);
+            areaTexto.addView(txtQuantidade);
+
+            cabecalho.addView(
+                    areaTexto,
+                    new LinearLayout.LayoutParams(0, -2, 1)
+            );
+
+            ImageButton btnMenu = criarBotaoIcone(
+                    R.drawable.ic_more_vertical_custom,
+                    "#EFF6FF",
+                    AZUL,
+                    "Opções do professor"
+            );
+
+            cabecalho.addView(btnMenu);
 
             btnMenu.setOnClickListener(v -> {
-                PopupMenu popup = new PopupMenu(GerenciarProfessores.this, btnMenu);
+                PopupMenu popup = new PopupMenu(
+                        GerenciarProfessores.this,
+                        btnMenu
+                );
+
                 popup.getMenu().add("Editar professor");
                 popup.getMenu().add("Adicionar vínculo");
                 popup.getMenu().add("Excluir professor");
@@ -258,12 +355,18 @@ public class GerenciarProfessores extends AppCompatActivity {
                 popup.setOnMenuItemClickListener(item -> {
                     String opcao = item.getTitle().toString();
 
-                    if (opcao.equals("Editar professor")) {
-                        abrirDialogEditarProfessor(nome);
-                    } else if (opcao.equals("Adicionar vínculo")) {
-                        abrirDialogAdicionarVinculo(nome);
-                    } else if (opcao.equals("Excluir professor")) {
-                        confirmarExclusaoProfessor(nome);
+                    switch (opcao) {
+                        case "Editar professor":
+                            abrirDialogEditarProfessor(nome);
+                            break;
+
+                        case "Adicionar vínculo":
+                            abrirDialogAdicionarVinculo(nome);
+                            break;
+
+                        case "Excluir professor":
+                            confirmarExclusaoProfessor(nome);
+                            break;
                     }
 
                     return true;
@@ -272,225 +375,362 @@ public class GerenciarProfessores extends AppCompatActivity {
                 popup.show();
             });
 
-            areaNome.addView(icProfessor);
-            areaNome.addView(txtNome);
+            card.addView(cabecalho);
 
-            header.addView(areaNome);
-            header.addView(btnMenu);
-            card.addView(header);
-
+            // VÍNCULOS EXPANDIDOS
             if (expandido) {
                 View divisor = new View(this);
-                divisor.setBackgroundColor(Color.parseColor("#1F2E5B"));
-
-                LinearLayout.LayoutParams divisorParams = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        dp(1)
+                divisor.setBackgroundColor(
+                        Color.parseColor("#E2E8F0")
                 );
-                divisorParams.setMargins(0, dp(16), 0, dp(16));
-                divisor.setLayoutParams(divisorParams);
 
-                card.addView(divisor);
+                LinearLayout.LayoutParams divisorParams =
+                        new LinearLayout.LayoutParams(-1, dp(1));
 
-                TextView txtTitulo = new TextView(this);
-                txtTitulo.setText("Vínculos cadastrados");
-                txtTitulo.setTextColor(Color.parseColor("#7B61FF"));
-                txtTitulo.setTextSize(14);
-                txtTitulo.setTypeface(null, Typeface.BOLD);
-                txtTitulo.setPadding(0, 0, 0, dp(12));
-                card.addView(txtTitulo);
+                divisorParams.setMargins(
+                        0, dp(18), 0, dp(16)
+                );
 
-                for (Map<String, String> vinculo : finalVinculos) {
+                card.addView(divisor, divisorParams);
+
+                TextView tituloVinculos = new TextView(this);
+                tituloVinculos.setText("Vínculos cadastrados");
+                tituloVinculos.setTextColor(AZUL);
+                tituloVinculos.setTextSize(14);
+                tituloVinculos.setTypeface(null, Typeface.BOLD);
+                tituloVinculos.setPadding(0, 0, 0, dp(12));
+
+                card.addView(tituloVinculos);
+
+                for (Map<String, String> vinculo : vinculos) {
                     card.addView(criarLinhaVinculo(vinculo));
                 }
             }
 
-            MaterialButton btnExpandir = new MaterialButton(this);
-            btnExpandir.setText(expandido ? "Ocultar vínculos" : "Ver vínculos");
-            btnExpandir.setTextColor(Color.WHITE);
-            btnExpandir.setTextSize(12);
-            btnExpandir.setTypeface(null, Typeface.BOLD);
+            MaterialButton btnExpandir =
+                    new MaterialButton(this);
+
+            btnExpandir.setText(
+                    expandido ? "Ocultar vínculos" : "Ver vínculos"
+            );
+
             btnExpandir.setAllCaps(false);
-            btnExpandir.setIconResource(expandido ? R.drawable.ic_expand_less_custom : R.drawable.ic_expand_more_custom);
-            btnExpandir.setIconTintResource(android.R.color.white);
+            btnExpandir.setTextColor(AZUL);
+            btnExpandir.setTextSize(13);
+            btnExpandir.setTypeface(null, Typeface.BOLD);
+
+            btnExpandir.setIconResource(
+                    expandido
+                            ? R.drawable.ic_expand_less_custom
+                            : R.drawable.ic_expand_more_custom
+            );
+
+            btnExpandir.setIconTint(
+                    android.content.res.ColorStateList.valueOf(AZUL)
+            );
+
             btnExpandir.setIconPadding(dp(8));
-            btnExpandir.setBackgroundColor(Color.TRANSPARENT);
+
+            btnExpandir.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(
+                            Color.parseColor("#EFF6FF")
+                    )
+            );
+
+            btnExpandir.setCornerRadius(dp(14));
+
+            LinearLayout.LayoutParams expandirParams =
+                    new LinearLayout.LayoutParams(-1, dp(48));
+
+            expandirParams.setMargins(0, dp(16), 0, 0);
+
+            card.addView(btnExpandir, expandirParams);
 
             btnExpandir.setOnClickListener(v -> {
-                professor.put("expandido", !expandido);
+                estadoExpansao.put(chave, !expandido);
                 mostrarProfessoresNaTela();
             });
 
-            card.addView(btnExpandir);
             layoutProfessores.addView(card);
         }
     }
 
-    private View criarLinhaVinculo(Map<String, String> vinculo) {
-        RelativeLayout linha = new RelativeLayout(this);
-        linha.setPadding(dp(14), dp(14), dp(14), dp(14));
-        linha.setBackground(criarFundo("#020A22", "#1E3A8A", 20));
+    // =====================================================
+    // CARTÕES DOS VÍNCULOS
+    // =====================================================
+    private View criarLinhaVinculo(
+            Map<String, String> vinculo
+    ) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
 
-        LinearLayout.LayoutParams linhaParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+        card.setPadding(
+                dp(14), dp(14), dp(14), dp(14)
         );
-        linhaParams.setMargins(0, 0, 0, dp(12));
-        linha.setLayoutParams(linhaParams);
 
-        LinearLayout textos = new LinearLayout(this);
-        textos.setOrientation(LinearLayout.VERTICAL);
-
-        RelativeLayout.LayoutParams textosParams = new RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.MATCH_PARENT,
-                RelativeLayout.LayoutParams.WRAP_CONTENT
+        card.setBackground(
+                criarFundo("#F8FAFC", "#DBEAFE", 16)
         );
-        textosParams.addRule(RelativeLayout.LEFT_OF, ID_BOTAO_EDITAR_VINCULO);
-        textos.setLayoutParams(textosParams);
 
-        TextView txtDisciplina = new TextView(this);
-        txtDisciplina.setText(valorSeguro(vinculo.get("disciplina")));
-        txtDisciplina.setTextColor(Color.WHITE);
-        txtDisciplina.setTextSize(15);
-        txtDisciplina.setTypeface(null, Typeface.BOLD);
+        LinearLayout.LayoutParams cardParams =
+                new LinearLayout.LayoutParams(-1, -2);
 
-        textos.addView(txtDisciplina);
-        textos.addView(criarLinhaInfo("Curso", valorSeguro(vinculo.get("curso"))));
-        textos.addView(criarLinhaInfo("Turno", valorSeguro(vinculo.get("turno"))));
-        textos.addView(criarLinhaInfo("Dia", valorSeguro(vinculo.get("dia"))));
-        textos.addView(criarLinhaInfo("Horário", valorSeguro(vinculo.get("horario"))));
+        cardParams.setMargins(0, 0, 0, dp(12));
+        card.setLayoutParams(cardParams);
 
-        ImageButton btnEditar = new ImageButton(this);
-        btnEditar.setId(ID_BOTAO_EDITAR_VINCULO);
-        btnEditar.setImageResource(R.drawable.ic_edit_custom);
-        btnEditar.setBackground(criarFundo("#1B1644", "#7B61FF", 50));
-        btnEditar.setColorFilter(Color.WHITE);
-        btnEditar.setPadding(dp(9), dp(9), dp(9), dp(9));
+        LinearLayout topo = new LinearLayout(this);
+        topo.setOrientation(LinearLayout.HORIZONTAL);
+        topo.setGravity(Gravity.CENTER_VERTICAL);
 
-        RelativeLayout.LayoutParams editarParams = new RelativeLayout.LayoutParams(dp(40), dp(40));
-        editarParams.addRule(RelativeLayout.LEFT_OF, ID_BOTAO_EXCLUIR_VINCULO);
-        editarParams.addRule(RelativeLayout.CENTER_VERTICAL);
-        editarParams.setMargins(0, 0, dp(8), 0);
-        btnEditar.setLayoutParams(editarParams);
+        TextView disciplina = new TextView(this);
+        disciplina.setText(
+                valorSeguro(vinculo.get("disciplina"))
+        );
 
-        ImageButton btnExcluir = new ImageButton(this);
-        btnExcluir.setId(ID_BOTAO_EXCLUIR_VINCULO);
-        btnExcluir.setImageResource(R.drawable.ic_delete_custom);
-        btnExcluir.setBackgroundResource(R.drawable.bg_delete_button);
-        btnExcluir.setColorFilter(Color.parseColor("#FF5C5C"));
-        btnExcluir.setPadding(dp(9), dp(9), dp(9), dp(9));
+        disciplina.setTextColor(TEXTO);
+        disciplina.setTextSize(15);
+        disciplina.setTypeface(null, Typeface.BOLD);
 
-        RelativeLayout.LayoutParams excluirParams = new RelativeLayout.LayoutParams(dp(40), dp(40));
-        excluirParams.addRule(RelativeLayout.ALIGN_PARENT_RIGHT);
-        excluirParams.addRule(RelativeLayout.CENTER_VERTICAL);
-        btnExcluir.setLayoutParams(excluirParams);
+        topo.addView(
+                disciplina,
+                new LinearLayout.LayoutParams(0, -2, 1)
+        );
 
-        btnEditar.setOnClickListener(v -> abrirDialogEditarVinculo(vinculo));
-        btnExcluir.setOnClickListener(v -> confirmarExclusaoVinculo(vinculo));
+        ImageButton btnEditar = criarBotaoIcone(
+                R.drawable.ic_edit_custom,
+                "#DBEAFE",
+                AZUL,
+                "Editar vínculo"
+        );
 
-        linha.addView(textos);
-        linha.addView(btnEditar);
-        linha.addView(btnExcluir);
+        ImageButton btnExcluir = criarBotaoIcone(
+                R.drawable.ic_delete_custom,
+                "#FEE2E2",
+                VERMELHO,
+                "Excluir vínculo"
+        );
 
-        return linha;
+        LinearLayout.LayoutParams excluirParams =
+                new LinearLayout.LayoutParams(
+                        dp(42), dp(42)
+                );
+
+        excluirParams.setMargins(dp(8), 0, 0, 0);
+
+        topo.addView(btnEditar);
+        topo.addView(btnExcluir, excluirParams);
+
+        btnEditar.setOnClickListener(
+                v -> abrirDialogEditarVinculo(vinculo)
+        );
+
+        btnExcluir.setOnClickListener(
+                v -> confirmarExclusaoVinculo(vinculo)
+        );
+
+        card.addView(topo);
+
+        card.addView(
+                criarLinhaInfo("Curso", vinculo.get("curso"))
+        );
+
+        card.addView(
+                criarLinhaInfo("Turno", vinculo.get("turno"))
+        );
+
+        card.addView(
+                criarLinhaInfo("Dia", vinculo.get("dia"))
+        );
+
+        card.addView(
+                criarLinhaInfo("Horário", vinculo.get("horario"))
+        );
+
+        return card;
     }
 
-    private TextView criarLinhaInfo(String titulo, String valor) {
+    private TextView criarLinhaInfo(
+            String titulo,
+            String valor
+    ) {
         TextView texto = new TextView(this);
-        texto.setText(titulo + ": " + valor);
-        texto.setTextColor(Color.parseColor("#16E0C4"));
+
+        texto.setText(titulo + ": " + valorSeguro(valor));
+        texto.setTextColor(CINZA);
         texto.setTextSize(13);
-        texto.setPadding(0, dp(5), 0, 0);
-        texto.setSingleLine(false);
+        texto.setPadding(0, dp(7), 0, 0);
+
         return texto;
     }
 
+    // =====================================================
+    // EDITAR PROFESSOR
+    // =====================================================
     private void abrirDialogEditarProfessor(String nomeAtual) {
-        LinearLayout layoutDialog = criarLayoutDialog();
+        LinearLayout layout = criarLayoutDialog();
 
-        EditText editNome = criarCampoDialog("Nome do professor", nomeAtual);
-        layoutDialog.addView(editNome);
+        EditText editNome = criarCampoDialog(
+                "Nome do professor",
+                nomeAtual
+        );
 
-        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Editar professor")
-                .setView(layoutDialog)
-                .setPositiveButton("Salvar", (dialog, which) -> {
-                    String novoNome = editNome.getText().toString().trim();
+        layout.addView(editNome);
+
+        mostrarDialogFormulario(
+                "Editar professor",
+                layout,
+                "Salvar",
+                () -> {
+                    String novoNome =
+                            editNome.getText().toString().trim();
 
                     if (novoNome.isEmpty()) {
-                        Toast.makeText(this, "Digite o nome do professor.", Toast.LENGTH_SHORT).show();
-                        return;
+                        editNome.setError("Digite o nome");
+                        return false;
                     }
 
                     atualizarProfessor(nomeAtual, novoNome);
-                })
-                .setNegativeButton("Cancelar", null)
-                .show();
+                    return true;
+                }
+        );
     }
 
-    private void atualizarProfessor(String nomeAtual, String novoNome) {
+    private void atualizarProfessor(
+            String nomeAtual,
+            String novoNome
+    ) {
         db.collection("grade")
                 .whereEqualTo("Professor", nomeAtual)
                 .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
+                .addOnSuccessListener(documentos -> {
                     WriteBatch batch = db.batch();
 
-                    for (QueryDocumentSnapshot documento : queryDocumentSnapshots) {
-                        batch.update(documento.getReference(), "Professor", novoNome);
+                    for (QueryDocumentSnapshot documento : documentos) {
+                        batch.update(
+                                documento.getReference(),
+                                "Professor",
+                                novoNome
+                        );
                     }
 
                     batch.commit()
                             .addOnSuccessListener(unused ->
-                                    Toast.makeText(this, "Professor atualizado!", Toast.LENGTH_SHORT).show()
+                                    mensagem("Professor atualizado!")
                             )
                             .addOnFailureListener(e ->
-                                    Toast.makeText(this, "Erro ao atualizar: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                                    mensagem("Erro: " + e.getMessage())
                             );
-                });
+                })
+                .addOnFailureListener(e ->
+                        mensagem("Erro: " + e.getMessage())
+                );
     }
 
-    private void abrirDialogAdicionarVinculo(String nomeProfessor) {
-        LinearLayout layoutDialog = criarLayoutDialog();
+    // =====================================================
+    // ADICIONAR VÍNCULO
+    // =====================================================
+    private void abrirDialogAdicionarVinculo(
+            String nomeProfessor
+    ) {
+        abrirDialogVinculo(nomeProfessor, null);
+    }
 
-        EditText editCurso = criarCampoDialog("Curso", "");
-        EditText editDisciplina = criarCampoDialog("Disciplina", "");
-        EditText editTurno = criarCampoDialog("Turno", "");
-        EditText editDia = criarCampoDialog("Dia", "");
-        EditText editHorario = criarCampoDialog("Horário", "");
+    private void abrirDialogEditarVinculo(
+            Map<String, String> vinculo
+    ) {
+        abrirDialogVinculo(null, vinculo);
+    }
 
-        layoutDialog.addView(editCurso);
-        layoutDialog.addView(editDisciplina);
-        layoutDialog.addView(editTurno);
-        layoutDialog.addView(editDia);
-        layoutDialog.addView(editHorario);
+    private void abrirDialogVinculo(
+            String nomeProfessor,
+            Map<String, String> vinculo
+    ) {
+        boolean editando = vinculo != null;
 
-        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Adicionar vínculo")
-                .setView(layoutDialog)
-                .setPositiveButton("Adicionar", (dialog, which) -> {
-                    String curso = editCurso.getText().toString().trim();
-                    String disciplina = editDisciplina.getText().toString().trim();
-                    String turno = editTurno.getText().toString().trim();
-                    String dia = editDia.getText().toString().trim();
-                    String horario = editHorario.getText().toString().trim();
+        LinearLayout layout = criarLayoutDialog();
 
-                    if (curso.isEmpty() || disciplina.isEmpty() || turno.isEmpty()
-                            || dia.isEmpty() || horario.isEmpty()) {
-                        Toast.makeText(this, "Preencha todos os campos.", Toast.LENGTH_SHORT).show();
-                        return;
+        EditText curso = criarCampoDialog(
+                "Curso",
+                editando ? valorSeguro(vinculo.get("curso")) : ""
+        );
+
+        EditText disciplina = criarCampoDialog(
+                "Disciplina",
+                editando ? valorSeguro(vinculo.get("disciplina")) : ""
+        );
+
+        EditText turno = criarCampoDialog(
+                "Turno",
+                editando ? valorSeguro(vinculo.get("turno")) : ""
+        );
+
+        EditText dia = criarCampoDialog(
+                "Dia",
+                editando ? valorSeguro(vinculo.get("dia")) : ""
+        );
+
+        EditText horario = criarCampoDialog(
+                "Horário",
+                editando ? valorSeguro(vinculo.get("horario")) : ""
+        );
+
+        layout.addView(curso);
+        layout.addView(disciplina);
+        layout.addView(turno);
+        layout.addView(dia);
+        layout.addView(horario);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        scroll.addView(layout);
+
+        mostrarDialogFormulario(
+                editando ? "Editar vínculo" : "Adicionar vínculo",
+                scroll,
+                editando ? "Salvar" : "Adicionar",
+                () -> {
+                    String c = curso.getText().toString().trim();
+                    String m = disciplina.getText().toString().trim();
+                    String t = turno.getText().toString().trim();
+                    String d = dia.getText().toString().trim();
+                    String h = horario.getText().toString().trim();
+
+                    if (c.isEmpty() || m.isEmpty() ||
+                            t.isEmpty() || d.isEmpty() || h.isEmpty()) {
+                        mensagem("Preencha todos os campos.");
+                        return false;
                     }
 
-                    adicionarVinculo(nomeProfessor, curso, disciplina, turno, dia, horario);
-                })
-                .setNegativeButton("Cancelar", null)
-                .show();
+                    if (editando) {
+                        editarVinculo(
+                                vinculo.get("idDoc"),
+                                c, m, t, d, h
+                        );
+                    } else {
+                        adicionarVinculo(
+                                nomeProfessor,
+                                c, m, t, d, h
+                        );
+                    }
+
+                    return true;
+                }
+        );
     }
 
-    private void adicionarVinculo(String nomeProfessor, String curso, String disciplina,
-                                  String turno, String dia, String horario) {
-        DocumentReference ref = db.collection("grade").document();
+    private void adicionarVinculo(
+            String nomeProfessor,
+            String curso,
+            String disciplina,
+            String turno,
+            String dia,
+            String horario
+    ) {
+        DocumentReference ref =
+                db.collection("grade").document();
 
         Map<String, Object> dados = new HashMap<>();
+
         dados.put("Professor", nomeProfessor);
         dados.put("Curso", curso);
         dados.put("Disciplina", disciplina);
@@ -500,52 +740,23 @@ public class GerenciarProfessores extends AppCompatActivity {
 
         ref.set(dados)
                 .addOnSuccessListener(unused ->
-                        Toast.makeText(this, "Vínculo adicionado!", Toast.LENGTH_SHORT).show()
+                        mensagem("Vínculo adicionado!")
                 )
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Erro ao adicionar: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                        mensagem("Erro: " + e.getMessage())
                 );
     }
 
-    private void abrirDialogEditarVinculo(Map<String, String> vinculo) {
-        LinearLayout layoutDialog = criarLayoutDialog();
+    private void editarVinculo(
+            String idDocumento,
+            String curso,
+            String disciplina,
+            String turno,
+            String dia,
+            String horario
+    ) {
+        if (idDocumento == null) return;
 
-        EditText editCurso = criarCampoDialog("Curso", valorSeguro(vinculo.get("curso")));
-        EditText editDisciplina = criarCampoDialog("Disciplina", valorSeguro(vinculo.get("disciplina")));
-        EditText editTurno = criarCampoDialog("Turno", valorSeguro(vinculo.get("turno")));
-        EditText editDia = criarCampoDialog("Dia", valorSeguro(vinculo.get("dia")));
-        EditText editHorario = criarCampoDialog("Horário", valorSeguro(vinculo.get("horario")));
-
-        layoutDialog.addView(editCurso);
-        layoutDialog.addView(editDisciplina);
-        layoutDialog.addView(editTurno);
-        layoutDialog.addView(editDia);
-        layoutDialog.addView(editHorario);
-
-        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Editar vínculo")
-                .setView(layoutDialog)
-                .setPositiveButton("Salvar", (dialog, which) -> {
-                    String curso = editCurso.getText().toString().trim();
-                    String disciplina = editDisciplina.getText().toString().trim();
-                    String turno = editTurno.getText().toString().trim();
-                    String dia = editDia.getText().toString().trim();
-                    String horario = editHorario.getText().toString().trim();
-
-                    if (curso.isEmpty() || disciplina.isEmpty() || turno.isEmpty()
-                            || dia.isEmpty() || horario.isEmpty()) {
-                        Toast.makeText(this, "Preencha todos os campos.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    editarVinculo(vinculo.get("idDoc"), curso, disciplina, turno, dia, horario);
-                })
-                .setNegativeButton("Cancelar", null)
-                .show();
-    }
-
-    private void editarVinculo(String idDocumento, String curso, String disciplina,
-                               String turno, String dia, String horario) {
         db.collection("grade")
                 .document(idDocumento)
                 .update(
@@ -556,90 +767,252 @@ public class GerenciarProfessores extends AppCompatActivity {
                         "Horario", horario
                 )
                 .addOnSuccessListener(unused ->
-                        Toast.makeText(this, "Vínculo atualizado!", Toast.LENGTH_SHORT).show()
+                        mensagem("Vínculo atualizado!")
                 )
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Erro ao atualizar vínculo: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                        mensagem("Erro: " + e.getMessage())
                 );
     }
 
-    private void confirmarExclusaoVinculo(Map<String, String> vinculo) {
-        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Excluir vínculo")
-                .setMessage("Deseja excluir o vínculo de " + valorSeguro(vinculo.get("disciplina")) + "?")
-                .setPositiveButton("Excluir", (dialog, which) -> excluirVinculo(vinculo.get("idDoc")))
-                .setNegativeButton("Cancelar", null)
-                .show();
+    // =====================================================
+    // EXCLUIR VÍNCULO
+    // =====================================================
+    private void confirmarExclusaoVinculo(
+            Map<String, String> vinculo
+    ) {
+        confirmarExclusao(
+                "Excluir vínculo",
+                "Deseja excluir o vínculo de " +
+                        valorSeguro(vinculo.get("disciplina")) + "?",
+                () -> excluirVinculo(vinculo.get("idDoc"))
+        );
     }
 
     private void excluirVinculo(String idDocumento) {
+        if (idDocumento == null) return;
+
         db.collection("grade")
                 .document(idDocumento)
                 .delete()
                 .addOnSuccessListener(unused ->
-                        Toast.makeText(this, "Vínculo excluído!", Toast.LENGTH_SHORT).show()
+                        mensagem("Vínculo excluído!")
                 )
                 .addOnFailureListener(e ->
-                        Toast.makeText(this, "Erro ao excluir vínculo: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                        mensagem("Erro: " + e.getMessage())
                 );
     }
 
-    private void confirmarExclusaoProfessor(String nomeProfessor) {
-        new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                .setTitle("Excluir professor")
-                .setMessage("Isso vai apagar " + nomeProfessor + " e todos os vínculos dele. Deseja continuar?")
-                .setPositiveButton("Excluir tudo", (dialog, which) -> excluirProfessorCompleto(nomeProfessor))
-                .setNegativeButton("Cancelar", null)
-                .show();
+    // =====================================================
+    // EXCLUIR PROFESSOR
+    // =====================================================
+    private void confirmarExclusaoProfessor(
+            String nomeProfessor
+    ) {
+        confirmarExclusao(
+                "Excluir professor",
+                "Isso apagará " + nomeProfessor +
+                        " e todos os vínculos cadastrados. Continuar?",
+                () -> excluirProfessorCompleto(nomeProfessor)
+        );
     }
 
-    private void excluirProfessorCompleto(String nomeProfessor) {
+    private void excluirProfessorCompleto(
+            String nomeProfessor
+    ) {
         db.collection("grade")
                 .whereEqualTo("Professor", nomeProfessor)
                 .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
+                .addOnSuccessListener(documentos -> {
                     WriteBatch batch = db.batch();
 
-                    for (QueryDocumentSnapshot documento : queryDocumentSnapshots) {
+                    for (QueryDocumentSnapshot documento : documentos) {
                         batch.delete(documento.getReference());
                     }
 
                     batch.commit()
                             .addOnSuccessListener(unused ->
-                                    Toast.makeText(this, "Professor excluído com sucesso!", Toast.LENGTH_SHORT).show()
+                                    mensagem("Professor excluído!")
                             )
                             .addOnFailureListener(e ->
-                                    Toast.makeText(this, "Erro ao excluir professor: " + e.getMessage(), Toast.LENGTH_LONG).show()
+                                    mensagem("Erro: " + e.getMessage())
                             );
-                });
+                })
+                .addOnFailureListener(e ->
+                        mensagem("Erro: " + e.getMessage())
+                );
+    }
+
+    // =====================================================
+    // DIÁLOGOS CLAROS
+    // =====================================================
+    private interface AcaoFormulario {
+        boolean executar();
+    }
+
+    private void mostrarDialogFormulario(
+            String titulo,
+            View conteudo,
+            String textoBotao,
+            AcaoFormulario acao
+    ) {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(titulo)
+                .setView(conteudo)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton(textoBotao, null)
+                .create();
+
+        dialog.setOnShowListener(unused -> {
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setTextColor(AZUL);
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_NEGATIVE
+            ).setTextColor(CINZA);
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setOnClickListener(v -> {
+                if (acao.executar()) {
+                    dialog.dismiss();
+                }
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void confirmarExclusao(
+            String titulo,
+            String mensagem,
+            Runnable acao
+    ) {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(titulo)
+                .setMessage(mensagem)
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton(
+                        "Excluir",
+                        (d, which) -> acao.run()
+                )
+                .create();
+
+        dialog.setOnShowListener(unused -> {
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setTextColor(VERMELHO);
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_NEGATIVE
+            ).setTextColor(CINZA);
+        });
+
+        dialog.show();
     }
 
     private LinearLayout criarLayoutDialog() {
-        LinearLayout layoutDialog = new LinearLayout(this);
-        layoutDialog.setOrientation(LinearLayout.VERTICAL);
-        layoutDialog.setBackgroundColor(Color.parseColor("#0B1536"));
-        layoutDialog.setPadding(dp(20), dp(20), dp(20), dp(10));
-        return layoutDialog;
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+
+        layout.setPadding(
+                dp(22), dp(18), dp(22), dp(12)
+        );
+
+        layout.setBackgroundColor(Color.WHITE);
+
+        return layout;
     }
 
-    private EditText criarCampoDialog(String hint, String textoInicial) {
+    private EditText criarCampoDialog(
+            String hint,
+            String textoInicial
+    ) {
         EditText campo = new EditText(this);
-        campo.setHint(hint);
-        campo.setText(textoInicial.equals("Não informado") ? "" : textoInicial);
-        campo.setTextColor(Color.WHITE);
-        campo.setHintTextColor(Color.parseColor("#8F9BBC"));
-        campo.setSingleLine(true);
-        campo.setBackgroundColor(Color.parseColor("#020A22"));
-        campo.setPadding(dp(14), dp(10), dp(14), dp(10));
 
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(52)
+        campo.setHint(hint);
+
+        campo.setText(
+                "Não informado".equals(textoInicial)
+                        ? ""
+                        : textoInicial
         );
+
+        campo.setTextColor(TEXTO);
+        campo.setHintTextColor(
+                Color.parseColor("#94A3B8")
+        );
+
+        campo.setSingleLine(true);
+
+        campo.setBackground(
+                criarFundo("#F8FAFC", "#CBD5E1", 12)
+        );
+
+        campo.setPadding(
+                dp(14), dp(10), dp(14), dp(10)
+        );
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        -1, dp(54)
+                );
+
         params.setMargins(0, 0, 0, dp(12));
         campo.setLayoutParams(params);
 
         return campo;
+    }
+
+    // =====================================================
+    // COMPONENTES VISUAIS
+    // =====================================================
+    private ImageButton criarBotaoIcone(
+            int icone,
+            String corFundo,
+            int corIcone,
+            String descricao
+    ) {
+        ImageButton botao = new ImageButton(this);
+
+        botao.setImageResource(icone);
+        botao.setColorFilter(corIcone);
+
+        botao.setBackground(
+                criarFundo(corFundo, corFundo, 12)
+        );
+
+        botao.setPadding(
+                dp(10), dp(10), dp(10), dp(10)
+        );
+
+        botao.setContentDescription(descricao);
+
+        botao.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        dp(42), dp(42)
+                )
+        );
+
+        return botao;
+    }
+
+    private GradientDrawable criarFundo(
+            String corFundo,
+            String corBorda,
+            int raio
+    ) {
+        GradientDrawable fundo = new GradientDrawable();
+
+        fundo.setColor(Color.parseColor(corFundo));
+        fundo.setCornerRadius(dp(raio));
+
+        fundo.setStroke(
+                dp(1),
+                Color.parseColor(corBorda)
+        );
+
+        return fundo;
     }
 
     private String valorSeguro(String texto) {
@@ -650,15 +1023,27 @@ public class GerenciarProfessores extends AppCompatActivity {
         return texto;
     }
 
-    private GradientDrawable criarFundo(String corFundo, String corBorda, int raio) {
-        GradientDrawable fundo = new GradientDrawable();
-        fundo.setColor(Color.parseColor(corFundo));
-        fundo.setCornerRadius(dp(raio));
-        fundo.setStroke(dp(1), Color.parseColor(corBorda));
-        return fundo;
+    private void mensagem(String texto) {
+        Toast.makeText(
+                this,
+                texto,
+                Toast.LENGTH_SHORT
+        ).show();
     }
 
     private int dp(int valor) {
-        return (int) (valor * getResources().getDisplayMetrics().density);
+        return (int) (
+                valor * getResources()
+                        .getDisplayMetrics().density
+        );
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (listenerProfessores != null) {
+            listenerProfessores.remove();
+        }
+
+        super.onDestroy();
     }
 }

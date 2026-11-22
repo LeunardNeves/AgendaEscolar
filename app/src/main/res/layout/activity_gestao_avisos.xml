@@ -1,35 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#020A22"
+    android:background="#F8FAFC"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="60dp">
 
+        <!-- CABEÇALHO -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="52dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVoltar"
-                android:layout_width="125dp"
-                android:layout_height="48dp"
-                android:text="←  VOLTAR"
+                android:layout_width="92dp"
+                android:layout_height="46dp"
+                android:text="← Voltar"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                app:backgroundTint="#071642"
-                app:cornerRadius="24dp"
-                app:strokeColor="#2962FF"
+                android:textColor="#1E40AF"
+                android:textSize="13sp"
+                app:backgroundTint="#EFF6FF"
+                app:cornerRadius="16dp"
+                app:strokeColor="#BFDBFE"
                 app:strokeWidth="1dp" />
 
             <TextView
@@ -37,113 +41,163 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="GESTÃO DE\nAVISOS"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:text="AGENDA ESCOLAR"
+                android:textColor="#1E3A8A"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFechar"
                 android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_height="46dp"
                 android:text="×"
-                android:textColor="#FFFFFF"
+                android:textColor="#1E40AF"
                 android:textSize="20sp"
-                android:textStyle="bold"
-                app:backgroundTint="#071642"
-                app:cornerRadius="24dp"
-                app:strokeColor="#2962FF"
-                app:strokeWidth="1dp" />
+                app:backgroundTint="#EFF6FF"
+                app:cornerRadius="16dp" />
+
         </LinearLayout>
+
+        <!-- TÍTULO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Gestão de avisos"
+            android:textColor="#0F172A"
+            android:textSize="27sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Publique comunicados e mantenha os alunos informados."
+            android:textColor="#64748B"
+            android:textSize="14sp" />
+
+        <!-- FORMULÁRIO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="12dp"
+            android:text="Novo comunicado"
+            android:textColor="#1E3A8A"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="Título do aviso"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editTitulo"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="28dp"
-            android:background="@drawable/bg_input_neon"
+            android:background="@drawable/bg_campo_cadastro"
             android:drawableStart="@drawable/ic_info_custom"
-            android:drawableTint="#7B61FF"
+            android:drawableTint="#1E40AF"
             android:drawablePadding="12dp"
-            android:hint="Título do aviso"
+            android:hint="Digite o título do aviso"
+            android:inputType="textCapSentences"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="8dp"
+            android:text="Descrição"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editAviso"
             android:layout_width="match_parent"
-            android:layout_height="170dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_input_neon"
-            android:gravity="top"
+            android:layout_height="160dp"
+            android:background="@drawable/bg_campo_cadastro"
+            android:gravity="top|start"
             android:hint="Escreva o comunicado aqui..."
+            android:inputType="textCapSentences|textMultiLine"
             android:padding="18dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="15sp" />
 
+        <!-- TIPO DE AVISO -->
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:layout_marginBottom="12dp"
-            android:text="TIPO DE AVISO"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
+            android:layout_marginBottom="10dp"
+            android:text="Tipo de aviso"
+            android:textColor="#334155"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <RadioGroup
             android:id="@+id/radioTipoAviso"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
             android:orientation="horizontal">
 
             <RadioButton
                 android:id="@+id/radioNormal"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
-                android:buttonTint="#7B61FF"
+                android:buttonTint="#1E40AF"
                 android:checked="true"
-                android:text="NORMAL"
-                android:textColor="#FFFFFF"
+                android:text="Normal"
+                android:textColor="#334155"
                 android:textStyle="bold" />
 
             <RadioButton
                 android:id="@+id/radioUrgente"
                 android:layout_width="0dp"
-                android:layout_height="55dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
-                android:buttonTint="#FF5C5C"
-                android:text="URGENTE"
-                android:textColor="#FFFFFF"
+                android:buttonTint="#DC2626"
+                android:text="Urgente"
+                android:textColor="#334155"
                 android:textStyle="bold" />
+
         </RadioGroup>
 
+        <!-- PUBLICAR -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPublicar"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:text="PUBLICAR AVISO"
+            android:layout_height="58dp"
+            android:layout_marginTop="18dp"
+            android:text="Publicar aviso"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold"
-            app:backgroundTint="#7B61FF"
-            app:cornerRadius="28dp"
+            app:backgroundTint="#1E40AF"
+            app:cornerRadius="18dp"
             app:icon="@drawable/ic_send_custom"
             app:iconGravity="textStart"
             app:iconPadding="10dp"
             app:iconTint="#FFFFFF" />
 
+        <!-- AVISOS PUBLICADOS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="30dp"
+            android:layout_marginTop="36dp"
             android:layout_marginBottom="14dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
@@ -152,9 +206,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="AVISOS PUBLICADOS"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:text="Avisos publicados"
+                android:textColor="#1E3A8A"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -163,50 +217,54 @@
                 android:layout_height="38dp"
                 android:background="@drawable/bg_badge_vinculo"
                 android:gravity="center"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
                 android:text="0 avisos"
-                android:textColor="#7B61FF"
-                android:textSize="13sp"
+                android:textColor="#1E40AF"
+                android:textSize="12sp"
                 android:textStyle="bold" />
+
         </LinearLayout>
 
+        <!-- BUSCAR -->
         <EditText
             android:id="@+id/editBuscarAviso"
             android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginBottom="20dp"
-            android:background="@drawable/bg_input_neon"
+            android:layout_height="56dp"
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/bg_campo_cadastro"
             android:drawableStart="@drawable/ic_search_custom"
-            android:drawableTint="#7B61FF"
+            android:drawableTint="#1E40AF"
             android:drawablePadding="12dp"
             android:hint="Buscar aviso pelo título..."
+            android:inputType="text"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
-            android:textSize="15sp" />
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
+            android:textSize="14sp" />
 
+        <!-- LISTA DINÂMICA -->
         <LinearLayout
             android:id="@+id/layoutListaAvisos"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
             android:orientation="vertical" />
 
+        <!-- VOLTAR AO PAINEL -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnIrPainel"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginTop="12dp"
-            android:text="IR PARA PAINEL ADMINISTRATIVO"
+            android:layout_height="56dp"
+            android:layout_marginTop="26dp"
+            android:text="Voltar ao painel administrativo"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
+            android:textColor="#1E40AF"
             android:textSize="14sp"
             android:textStyle="bold"
-            app:backgroundTint="#071642"
-            app:cornerRadius="28dp"
-            app:strokeColor="#2962FF"
+            app:backgroundTint="#EFF6FF"
+            app:cornerRadius="18dp"
+            app:strokeColor="#BFDBFE"
             app:strokeWidth="1dp" />
 
     </LinearLayout>

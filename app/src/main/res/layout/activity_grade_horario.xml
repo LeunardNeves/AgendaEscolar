@@ -3,77 +3,130 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#020A22"
+    android:background="#F8FAFC"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="48dp">
 
+        <!-- CABEÇALHO -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="52dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVoltar"
-                android:layout_width="135dp"
-                android:layout_height="48dp"
-                android:text="VOLTAR"
+                android:layout_width="100dp"
+                android:layout_height="46dp"
+                android:text="← Voltar"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                android:textColor="#1E40AF"
+                android:textSize="13sp"
                 android:textStyle="bold"
-                app:backgroundTint="#071642"
-                app:cornerRadius="24dp"
-                app:strokeColor="#2962FF"
+                app:backgroundTint="#EFF6FF"
+                app:cornerRadius="16dp"
+                app:strokeColor="#BFDBFE"
                 app:strokeWidth="1dp" />
 
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:gravity="center"
-                android:text="GRADE DE\nHORÁRIOS"
-                android:textColor="#FFFFFF"
-                android:textSize="17sp"
+                android:gravity="end|center_vertical"
+                android:text="AGENDA ESCOLAR"
+                android:textColor="#1E3A8A"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnMenu"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:text=""
-                app:backgroundTint="#071642"
-                app:cornerRadius="24dp"
-                app:icon="@drawable/ic_add_custom"
-                app:iconGravity="textStart"
-                app:iconPadding="0dp"
-                app:iconTint="#FFFFFF"
-                app:strokeColor="#2962FF"
-                app:strokeWidth="1dp" />
         </LinearLayout>
+
+        <!-- TÍTULO -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:text="Grade de horários"
+            android:textColor="#0F172A"
+            android:textSize="27sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Consulte, organize e gerencie os horários das aulas."
+            android:textColor="#64748B"
+            android:textSize="14sp" />
+
+        <!-- ADICIONAR HORÁRIO -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMenu"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="26dp"
+            android:text="Adicionar novo horário"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="#1E40AF"
+            app:cornerRadius="18dp"
+            app:icon="@drawable/ic_add_custom"
+            app:iconGravity="textStart"
+            app:iconPadding="12dp"
+            app:iconTint="#FFFFFF" />
+
+        <!-- PESQUISA -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="10dp"
+            android:text="Pesquisar horários"
+            android:textColor="#334155"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/editPesquisar"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/bg_input_neon"
-            android:hint="Pesquisar por matéria ou professor..."
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#8F9BBC"
+            android:background="@drawable/bg_campo_cadastro"
+            android:drawableStart="@android:drawable/ic_menu_search"
+            android:drawablePadding="12dp"
+            android:drawableTint="#1E40AF"
+            android:hint="Pesquisar matéria ou professor..."
+            android:inputType="text"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true"
+            android:textColor="#0F172A"
+            android:textColorHint="#94A3B8"
             android:textSize="14sp" />
+
+        <!-- FILTRO DE DIAS -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:layout_marginBottom="14dp"
+            android:text="Dia da semana"
+            android:textColor="#1E3A8A"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:fillViewport="false"
             android:scrollbars="none">
 
             <LinearLayout
@@ -81,23 +134,31 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
+
         </HorizontalScrollView>
 
+        <!-- LISTAGEM -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_card_grade"
-            android:orientation="vertical"
-            android:padding="18dp">
+            android:layout_marginTop="28dp"
+            android:orientation="vertical">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="HORÁRIOS CADASTRADOS"
-                android:textColor="#2962FF"
-                android:textSize="14sp"
+                android:text="Horários cadastrados"
+                android:textColor="#1E3A8A"
+                android:textSize="18sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Aulas registradas para o dia selecionado."
+                android:textColor="#64748B"
+                android:textSize="13sp" />
 
             <LinearLayout
                 android:id="@+id/layoutHorarios"

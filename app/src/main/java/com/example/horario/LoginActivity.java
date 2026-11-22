@@ -1,5 +1,6 @@
 package com.example.horario;
 
+import android.widget.ImageView;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.EditText;
@@ -27,6 +28,10 @@ public class LoginActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        ImageView btnVoltarLogin =
+                findViewById(R.id.btnVoltarLogin);
+
+        btnVoltarLogin.setOnClickListener(v -> finish());
 
         db = FirebaseFirestore.getInstance();
 

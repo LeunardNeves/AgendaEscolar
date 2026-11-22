@@ -1,6 +1,5 @@
 package com.example.horario;
 
-import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -9,10 +8,12 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -32,19 +33,41 @@ import java.util.Locale;
 
 public class GestaoAvisosActivity extends AppCompatActivity {
 
+    private static final int AZUL = Color.rgb(30, 64, 175);
+    private static final int TEXTO = Color.rgb(15, 23, 42);
+    private static final int CINZA = Color.rgb(100, 116, 139);
+    private static final int VERMELHO = Color.rgb(220, 38, 38);
+
     private EditText editTitulo, editAviso, editBuscarAviso;
     private RadioButton radioNormal, radioUrgente;
     private LinearLayout layoutListaAvisos;
     private TextView textTotalAvisos;
 
-    private MaterialButton btnPublicar, btnVoltar, btnFechar, btnIrPainel;
+    private MaterialButton btnPublicar, btnVoltar;
+    private MaterialButton btnFechar, btnIrPainel;
+
+    private final FirebaseFirestore db =
+            FirebaseFirestore.getInstance();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        AppCompatDelegate.setDefaultNightMode(
+                AppCompatDelegate.MODE_NIGHT_NO
+        );
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gestao_avisos);
 
+        inicializarComponentes();
+        configurarRadioButtons();
+        configurarEventos();
+        carregarAvisosPublicados("");
+    }
+
+    // =====================================================
+    // COMPONENTES
+    // =====================================================
+    private void inicializarComponentes() {
         editTitulo = findViewById(R.id.editTitulo);
         editAviso = findViewById(R.id.editAviso);
         editBuscarAviso = findViewById(R.id.editBuscarAviso);
@@ -57,59 +80,89 @@ public class GestaoAvisosActivity extends AppCompatActivity {
         btnFechar = findViewById(R.id.btnFechar);
         btnIrPainel = findViewById(R.id.btnIrPainel);
 
-        layoutListaAvisos = findViewById(R.id.layoutListaAvisos);
-        textTotalAvisos = findViewById(R.id.textTotalAvisos);
+        layoutListaAvisos =
+                findViewById(R.id.layoutListaAvisos);
 
-        configurarRadioButtons();
+        textTotalAvisos =
+                findViewById(R.id.textTotalAvisos);
+    }
 
+    // =====================================================
+    // EVENTOS
+    // =====================================================
+    private void configurarEventos() {
         btnPublicar.setOnClickListener(v -> publicarAviso());
+
         btnVoltar.setOnClickListener(v -> finish());
         btnFechar.setOnClickListener(v -> finish());
 
-        btnIrPainel.setOnClickListener(v -> {
-            Intent intent = new Intent(GestaoAvisosActivity.this, SecretariaActivity.class);
-            startActivity(intent);
-            finish();
-        });
+        // Retorna à SecretariaActivity anterior,
+        // evitando criar outra instância do painel.
+        btnIrPainel.setOnClickListener(v -> finish());
 
-        editBuscarAviso.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
+        editBuscarAviso.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(
+                            CharSequence s,
+                            int start,
+                            int count,
+                            int after
+                    ) {}
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                carregarAvisosPublicados(s.toString());
-            }
+                    @Override
+                    public void onTextChanged(
+                            CharSequence s,
+                            int start,
+                            int before,
+                            int count
+                    ) {
+                        carregarAvisosPublicados(s.toString());
+                    }
 
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        });
-
-        carregarAvisosPublicados("");
+                    @Override
+                    public void afterTextChanged(Editable s) {}
+                }
+        );
     }
 
+    // =====================================================
+    // CORES DOS RADIOBUTTONS
+    // =====================================================
     private void configurarRadioButtons() {
-        ColorStateList roxoSelecionado = new ColorStateList(
+        radioNormal.setButtonTintList(
+                criarCoresSelecao(AZUL)
+        );
+
+        radioUrgente.setButtonTintList(
+                criarCoresSelecao(VERMELHO)
+        );
+
+        radioNormal.setChecked(true);
+    }
+
+    private ColorStateList criarCoresSelecao(int cor) {
+        return new ColorStateList(
                 new int[][]{
                         new int[]{android.R.attr.state_checked},
                         new int[]{}
                 },
                 new int[]{
-                        Color.parseColor("#7B61FF"),
-                        Color.parseColor("#FFFFFF")
+                        cor,
+                        Color.parseColor("#94A3B8")
                 }
         );
-
-        radioNormal.setButtonTintList(roxoSelecionado);
-        radioUrgente.setButtonTintList(roxoSelecionado);
-        radioNormal.setChecked(true);
     }
 
+    // =====================================================
+    // PUBLICAR AVISO
+    // =====================================================
     private void publicarAviso() {
-        String titulo = editTitulo.getText().toString().trim();
-        String descricao = editAviso.getText().toString().trim();
+        String titulo =
+                editTitulo.getText().toString().trim();
+
+        String descricao =
+                editAviso.getText().toString().trim();
 
         if (titulo.isEmpty()) {
             editTitulo.setError("Digite o título");
@@ -140,52 +193,93 @@ public class GestaoAvisosActivity extends AppCompatActivity {
         btnPublicar.setEnabled(false);
         btnPublicar.setText("Publicando...");
 
-        FirebaseFirestore.getInstance()
-                .collection("avisos")
+        db.collection("avisos")
                 .add(aviso)
                 .addOnSuccessListener(documentReference -> {
                     btnPublicar.setEnabled(true);
-                    btnPublicar.setText("PUBLICAR AVISO");
+                    btnPublicar.setText("Publicar aviso");
 
-                    Toast.makeText(this, "Aviso publicado com sucesso!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(
+                            this,
+                            "Aviso publicado com sucesso!",
+                            Toast.LENGTH_SHORT
+                    ).show();
 
                     editTitulo.setText("");
                     editAviso.setText("");
                     radioNormal.setChecked(true);
 
-                    carregarAvisosPublicados(editBuscarAviso.getText().toString());
+                    carregarAvisosPublicados(
+                            editBuscarAviso.getText().toString()
+                    );
                 })
                 .addOnFailureListener(e -> {
                     btnPublicar.setEnabled(true);
-                    btnPublicar.setText("PUBLICAR AVISO");
+                    btnPublicar.setText("Publicar aviso");
 
-                    Toast.makeText(this, "Erro: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    Toast.makeText(
+                            this,
+                            "Erro: " + e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
                 });
     }
 
+    // =====================================================
+    // LISTAR E PESQUISAR AVISOS
+    // =====================================================
     private void carregarAvisosPublicados(String filtro) {
-        FirebaseFirestore.getInstance()
-                .collection("avisos")
+        db.collection("avisos")
                 .orderBy("timestamp", Query.Direction.DESCENDING)
                 .get()
-                .addOnSuccessListener(queryDocumentSnapshots -> {
+                .addOnSuccessListener(documentos -> {
+                    // Ignora resultados de buscas antigas
+                    // quando o usuário já digitou outro filtro.
+                    String filtroAtual =
+                            editBuscarAviso.getText().toString();
+
+                    if (!filtroAtual.equals(filtro)) {
+                        return;
+                    }
+
                     layoutListaAvisos.removeAllViews();
 
-                    int totalGeral = queryDocumentSnapshots.size();
-                    textTotalAvisos.setText(totalGeral == 1 ? "1 aviso" : totalGeral + " avisos");
+                    int total = documentos.size();
+
+                    textTotalAvisos.setText(
+                            total == 1
+                                    ? "1 aviso"
+                                    : total + " avisos"
+                    );
+
+                    String busca = filtro.toLowerCase(
+                            Locale.ROOT
+                    ).trim();
 
                     int encontrados = 0;
-                    String busca = filtro == null ? "" : filtro.toLowerCase().trim();
 
-                    for (QueryDocumentSnapshot document : queryDocumentSnapshots) {
-                        String id = document.getId();
-                        String titulo = document.getString("titulo");
-                        String descricao = document.getString("descricao");
-                        String data = document.getString("data");
-                        Boolean urgente = document.getBoolean("urgente");
+                    for (QueryDocumentSnapshot documento :
+                            documentos) {
+
+                        String titulo =
+                                documento.getString("titulo");
+
+                        String descricao =
+                                documento.getString("descricao");
+
+                        String data =
+                                documento.getString("data");
+
+                        Boolean urgente =
+                                documento.getBoolean("urgente");
 
                         if (!busca.isEmpty()) {
-                            String tituloBusca = titulo == null ? "" : titulo.toLowerCase();
+                            String tituloBusca =
+                                    titulo == null
+                                            ? ""
+                                            : titulo.toLowerCase(
+                                            Locale.ROOT
+                                    );
 
                             if (!tituloBusca.contains(busca)) {
                                 continue;
@@ -193,8 +287,9 @@ public class GestaoAvisosActivity extends AppCompatActivity {
                         }
 
                         encontrados++;
+
                         criarCardAviso(
-                                id,
+                                documento.getId(),
                                 valorSeguro(titulo),
                                 valorSeguro(descricao),
                                 valorSeguro(data),
@@ -203,99 +298,160 @@ public class GestaoAvisosActivity extends AppCompatActivity {
                     }
 
                     if (encontrados == 0) {
-                        TextView vazio = new TextView(this);
-                        vazio.setText(busca.isEmpty()
-                                ? "Nenhum aviso publicado ainda."
-                                : "Nenhum aviso encontrado.");
-                        vazio.setTextColor(Color.parseColor("#AEB9D8"));
-                        vazio.setTextSize(14);
-                        vazio.setGravity(Gravity.CENTER);
-                        vazio.setPadding(dp(20), dp(35), dp(20), dp(35));
-                        vazio.setBackground(criarFundo("#07163D", "#1E3A8A", 24));
-
-                        layoutListaAvisos.addView(vazio);
+                        mostrarListaVazia(
+                                busca.isEmpty()
+                                        ? "Nenhum aviso publicado ainda."
+                                        : "Nenhum aviso encontrado."
+                        );
                     }
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(
                                 this,
-                                "Erro ao carregar avisos: " + e.getMessage(),
+                                "Erro ao carregar avisos: "
+                                        + e.getMessage(),
                                 Toast.LENGTH_LONG
                         ).show()
                 );
     }
 
-    private void criarCardAviso(String id, String titulo, String descricao, String data, boolean urgente) {
+    private void mostrarListaVazia(String mensagem) {
+        TextView vazio = new TextView(this);
+
+        vazio.setText(mensagem);
+        vazio.setTextColor(CINZA);
+        vazio.setTextSize(14);
+        vazio.setGravity(Gravity.CENTER);
+
+        vazio.setPadding(
+                dp(20), dp(32), dp(20), dp(32)
+        );
+
+        vazio.setBackground(
+                criarFundo("#FFFFFF", "#E2E8F0", 18)
+        );
+
+        layoutListaAvisos.addView(vazio);
+    }
+
+    // =====================================================
+    // CARTÕES DOS AVISOS
+    // =====================================================
+    private void criarCardAviso(
+            String id,
+            String titulo,
+            String descricao,
+            String data,
+            boolean urgente
+    ) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(18), dp(16), dp(18), dp(16));
-        card.setBackground(criarFundo("#07163D", "#1E3A8A", 24));
 
-        LinearLayout.LayoutParams paramsCard = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+        card.setPadding(
+                dp(18), dp(18), dp(18), dp(16)
         );
+
+        card.setBackground(
+                criarFundo(
+                        urgente ? "#FFF7F7" : "#FFFFFF",
+                        urgente ? "#FECACA" : "#E2E8F0",
+                        18
+                )
+        );
+
+        LinearLayout.LayoutParams paramsCard =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
         paramsCard.setMargins(0, 0, 0, dp(14));
         card.setLayoutParams(paramsCard);
 
-        LinearLayout linhaTopo = new LinearLayout(this);
-        linhaTopo.setOrientation(LinearLayout.HORIZONTAL);
-        linhaTopo.setGravity(Gravity.CENTER_VERTICAL);
-
         TextView tipo = new TextView(this);
         tipo.setText(urgente ? "URGENTE" : "NORMAL");
-        tipo.setTextColor(urgente ? Color.parseColor("#FF5C5C") : Color.parseColor("#7B61FF"));
         tipo.setTextSize(12);
         tipo.setTypeface(null, Typeface.BOLD);
-        tipo.setBackground(criarFundo(
-                urgente ? "#2A1118" : "#151036",
-                urgente ? "#FF5C5C" : "#7B61FF",
-                18
-        ));
-        tipo.setPadding(dp(12), dp(5), dp(12), dp(5));
 
-        linhaTopo.addView(tipo);
+        tipo.setTextColor(
+                urgente ? VERMELHO : AZUL
+        );
+
+        tipo.setBackground(
+                criarFundo(
+                        urgente ? "#FEE2E2" : "#DBEAFE",
+                        urgente ? "#FECACA" : "#BFDBFE",
+                        12
+                )
+        );
+
+        tipo.setPadding(
+                dp(12), dp(6), dp(12), dp(6)
+        );
+
+        // A etiqueta ocupa somente a largura necessária.
+        LinearLayout linhaTipo = new LinearLayout(this);
+        linhaTipo.setOrientation(LinearLayout.HORIZONTAL);
+        linhaTipo.addView(tipo);
 
         TextView txtTitulo = new TextView(this);
         txtTitulo.setText(titulo);
-        txtTitulo.setTextColor(Color.WHITE);
-        txtTitulo.setTextSize(16);
+        txtTitulo.setTextColor(TEXTO);
+        txtTitulo.setTextSize(17);
         txtTitulo.setTypeface(null, Typeface.BOLD);
         txtTitulo.setPadding(0, dp(14), 0, dp(8));
 
         TextView txtDescricao = new TextView(this);
         txtDescricao.setText(descricao);
-        txtDescricao.setTextColor(Color.parseColor("#DCE4FF"));
+        txtDescricao.setTextColor(
+                Color.parseColor("#475569")
+        );
         txtDescricao.setTextSize(14);
 
         TextView txtData = new TextView(this);
         txtData.setText("Publicado em: " + data);
-        txtData.setTextColor(Color.parseColor("#AEB9D8"));
+        txtData.setTextColor(CINZA);
         txtData.setTextSize(12);
         txtData.setPadding(0, dp(12), 0, 0);
 
-        LinearLayout linhaBotoes = new LinearLayout(this);
-        linhaBotoes.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout linhaBotoes =
+                new LinearLayout(this);
+
+        linhaBotoes.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
         linhaBotoes.setGravity(Gravity.END);
         linhaBotoes.setPadding(0, dp(14), 0, 0);
 
         ImageButton btnEditar = criarBotaoIcone(
                 R.drawable.ic_edit_custom,
-                "#7B61FF"
+                "#DBEAFE",
+                AZUL,
+                "Editar aviso"
         );
 
         ImageButton btnExcluir = criarBotaoIcone(
                 R.drawable.ic_delete_custom,
-                "#EF4444"
+                "#FEE2E2",
+                VERMELHO,
+                "Excluir aviso"
         );
 
-        btnEditar.setOnClickListener(v -> abrirDialogEditar(id, titulo, descricao, urgente));
-        btnExcluir.setOnClickListener(v -> confirmarExclusao(id));
+        btnEditar.setOnClickListener(v ->
+                abrirDialogEditar(
+                        id, titulo, descricao, urgente
+                )
+        );
+
+        btnExcluir.setOnClickListener(v ->
+                confirmarExclusao(id)
+        );
 
         linhaBotoes.addView(btnEditar);
         linhaBotoes.addView(btnExcluir);
 
-        card.addView(linhaTopo);
+        card.addView(linhaTipo);
         card.addView(txtTitulo);
         card.addView(txtDescricao);
         card.addView(txtData);
@@ -304,60 +460,94 @@ public class GestaoAvisosActivity extends AppCompatActivity {
         layoutListaAvisos.addView(card);
     }
 
-    private ImageButton criarBotaoIcone(int icone, String cor) {
+    // =====================================================
+    // BOTÕES DE EDITAR E EXCLUIR
+    // =====================================================
+    private ImageButton criarBotaoIcone(
+            int icone,
+            String corFundo,
+            int corIcone,
+            String descricao
+    ) {
         ImageButton botao = new ImageButton(this);
 
         botao.setImageResource(icone);
-        botao.setColorFilter(Color.WHITE);
-        botao.setBackground(criarFundo(cor, cor, 50));
-        botao.setPadding(dp(10), dp(10), dp(10), dp(10));
+        botao.setColorFilter(corIcone);
 
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(42), dp(42));
+        botao.setBackground(
+                criarFundo(corFundo, corFundo, 14)
+        );
+
+        botao.setPadding(
+                dp(10), dp(10), dp(10), dp(10)
+        );
+
+        botao.setContentDescription(descricao);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        dp(44), dp(44)
+                );
+
         params.setMargins(dp(8), 0, 0, 0);
         botao.setLayoutParams(params);
 
         return botao;
     }
 
-    private void abrirDialogEditar(String id, String tituloAtual, String descricaoAtual, boolean urgenteAtual) {
+    // =====================================================
+    // JANELA DE EDIÇÃO
+    // =====================================================
+    private void abrirDialogEditar(
+            String id,
+            String tituloAtual,
+            String descricaoAtual,
+            boolean urgenteAtual
+    ) {
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(dp(24), dp(20), dp(24), dp(10));
 
-        EditText editTituloDialog = criarCampoDialog("Título", tituloAtual, false);
-        EditText editDescricaoDialog = criarCampoDialog("Descrição", descricaoAtual, true);
-
-        RadioButton radioNormalDialog = new RadioButton(this);
-        radioNormalDialog.setText("Normal");
-        radioNormalDialog.setTextColor(Color.WHITE);
-        radioNormalDialog.setChecked(!urgenteAtual);
-
-        RadioButton radioUrgenteDialog = new RadioButton(this);
-        radioUrgenteDialog.setText("Urgente");
-        radioUrgenteDialog.setTextColor(Color.WHITE);
-        radioUrgenteDialog.setChecked(urgenteAtual);
-
-        ColorStateList roxoSelecionado = new ColorStateList(
-                new int[][]{
-                        new int[]{android.R.attr.state_checked},
-                        new int[]{}
-                },
-                new int[]{
-                        Color.parseColor("#7B61FF"),
-                        Color.parseColor("#FFFFFF")
-                }
+        layout.setPadding(
+                dp(22), dp(14), dp(22), dp(8)
         );
 
-        radioNormalDialog.setButtonTintList(roxoSelecionado);
-        radioUrgenteDialog.setButtonTintList(roxoSelecionado);
+        EditText editTituloDialog = criarCampoDialog(
+                "Título", tituloAtual, false
+        );
 
-        radioNormalDialog.setOnClickListener(v -> radioUrgenteDialog.setChecked(false));
-        radioUrgenteDialog.setOnClickListener(v -> radioNormalDialog.setChecked(false));
+        EditText editDescricaoDialog = criarCampoDialog(
+                "Descrição", descricaoAtual, true
+        );
+
+        RadioGroup grupo = new RadioGroup(this);
+        grupo.setOrientation(RadioGroup.HORIZONTAL);
+
+        RadioButton normal = new RadioButton(this);
+        normal.setText("Normal");
+        normal.setTextColor(TEXTO);
+        normal.setButtonTintList(criarCoresSelecao(AZUL));
+        normal.setId(android.view.View.generateViewId());
+
+        RadioButton urgente = new RadioButton(this);
+        urgente.setText("Urgente");
+        urgente.setTextColor(TEXTO);
+        urgente.setButtonTintList(
+                criarCoresSelecao(VERMELHO)
+        );
+        urgente.setId(android.view.View.generateViewId());
+
+        grupo.addView(normal);
+        grupo.addView(urgente);
+
+        grupo.check(
+                urgenteAtual
+                        ? urgente.getId()
+                        : normal.getId()
+        );
 
         layout.addView(editTituloDialog);
         layout.addView(editDescricaoDialog);
-        layout.addView(radioNormalDialog);
-        layout.addView(radioUrgenteDialog);
+        layout.addView(grupo);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Editar aviso")
@@ -367,24 +557,47 @@ public class GestaoAvisosActivity extends AppCompatActivity {
                 .create();
 
         dialog.setOnShowListener(d -> {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                String novoTitulo = editTituloDialog.getText().toString().trim();
-                String novaDescricao = editDescricaoDialog.getText().toString().trim();
-                boolean novoUrgente = radioUrgenteDialog.isChecked();
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setTextColor(AZUL);
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_NEGATIVE
+            ).setTextColor(CINZA);
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setOnClickListener(v -> {
+
+                String novoTitulo = editTituloDialog
+                        .getText().toString().trim();
+
+                String novaDescricao = editDescricaoDialog
+                        .getText().toString().trim();
 
                 if (novoTitulo.isEmpty()) {
-                    editTituloDialog.setError("Digite o título");
+                    editTituloDialog.setError(
+                            "Digite o título"
+                    );
                     editTituloDialog.requestFocus();
                     return;
                 }
 
                 if (novaDescricao.isEmpty()) {
-                    editDescricaoDialog.setError("Digite a descrição");
+                    editDescricaoDialog.setError(
+                            "Digite a descrição"
+                    );
                     editDescricaoDialog.requestFocus();
                     return;
                 }
 
-                editarAviso(id, novoTitulo, novaDescricao, novoUrgente);
+                editarAviso(
+                        id,
+                        novoTitulo,
+                        novaDescricao,
+                        urgente.isChecked()
+                );
+
                 dialog.dismiss();
             });
         });
@@ -392,35 +605,62 @@ public class GestaoAvisosActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private EditText criarCampoDialog(String hint, String texto, boolean multiline) {
-        EditText editText = new EditText(this);
-        editText.setHint(hint);
-        editText.setText(texto);
-        editText.setTextColor(Color.WHITE);
-        editText.setHintTextColor(Color.parseColor("#8F9BBC"));
-        editText.setBackgroundColor(Color.parseColor("#020A22"));
-        editText.setPadding(dp(14), dp(10), dp(14), dp(10));
+    private EditText criarCampoDialog(
+            String hint,
+            String texto,
+            boolean multiline
+    ) {
+        EditText campo = new EditText(this);
+
+        campo.setHint(hint);
+        campo.setText(texto);
+        campo.setTextColor(TEXTO);
+
+        campo.setHintTextColor(
+                Color.parseColor("#94A3B8")
+        );
+
+        campo.setBackground(
+                criarFundo("#F8FAFC", "#CBD5E1", 12)
+        );
+
+        campo.setPadding(
+                dp(14), dp(12), dp(14), dp(12)
+        );
 
         if (multiline) {
-            editText.setMinLines(3);
-            editText.setGravity(Gravity.TOP);
+            campo.setMinLines(3);
+            campo.setGravity(Gravity.TOP);
+            campo.setInputType(
+                    android.text.InputType.TYPE_CLASS_TEXT |
+                            android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            );
         } else {
-            editText.setSingleLine(true);
+            campo.setSingleLine(true);
         }
 
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                multiline ? dp(110) : dp(52)
-        );
-        params.setMargins(0, 0, 0, dp(12));
-        editText.setLayoutParams(params);
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        multiline ? dp(120) : dp(54)
+                );
 
-        return editText;
+        params.setMargins(0, 0, 0, dp(14));
+        campo.setLayoutParams(params);
+
+        return campo;
     }
 
-    private void editarAviso(String id, String titulo, String descricao, boolean urgente) {
-        FirebaseFirestore.getInstance()
-                .collection("avisos")
+    // =====================================================
+    // ATUALIZAR AVISO NO FIRESTORE
+    // =====================================================
+    private void editarAviso(
+            String id,
+            String titulo,
+            String descricao,
+            boolean urgente
+    ) {
+        db.collection("avisos")
                 .document(id)
                 .update(
                         "titulo", titulo,
@@ -428,8 +668,15 @@ public class GestaoAvisosActivity extends AppCompatActivity {
                         "urgente", urgente
                 )
                 .addOnSuccessListener(unused -> {
-                    Toast.makeText(this, "Aviso atualizado!", Toast.LENGTH_SHORT).show();
-                    carregarAvisosPublicados(editBuscarAviso.getText().toString());
+                    Toast.makeText(
+                            this,
+                            "Aviso atualizado!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    carregarAvisosPublicados(
+                            editBuscarAviso.getText().toString()
+                    );
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(
@@ -440,23 +687,52 @@ public class GestaoAvisosActivity extends AppCompatActivity {
                 );
     }
 
+    // =====================================================
+    // CONFIRMAR EXCLUSÃO
+    // =====================================================
     private void confirmarExclusao(String id) {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Excluir aviso")
-                .setMessage("Tem certeza que deseja excluir este aviso?")
+                .setMessage(
+                        "Tem certeza que deseja excluir este aviso?"
+                )
                 .setNegativeButton("Cancelar", null)
-                .setPositiveButton("Excluir", (dialog, which) -> excluirAviso(id))
-                .show();
+                .setPositiveButton(
+                        "Excluir",
+                        (d, which) -> excluirAviso(id)
+                )
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            dialog.getButton(
+                    AlertDialog.BUTTON_POSITIVE
+            ).setTextColor(VERMELHO);
+
+            dialog.getButton(
+                    AlertDialog.BUTTON_NEGATIVE
+            ).setTextColor(CINZA);
+        });
+
+        dialog.show();
     }
 
+    // =====================================================
+    // EXCLUIR AVISO DO FIRESTORE
+    // =====================================================
     private void excluirAviso(String id) {
-        FirebaseFirestore.getInstance()
-                .collection("avisos")
+        db.collection("avisos")
                 .document(id)
                 .delete()
                 .addOnSuccessListener(unused -> {
-                    Toast.makeText(this, "Aviso excluído!", Toast.LENGTH_SHORT).show();
-                    carregarAvisosPublicados(editBuscarAviso.getText().toString());
+                    Toast.makeText(
+                            this,
+                            "Aviso excluído!",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    carregarAvisosPublicados(
+                            editBuscarAviso.getText().toString()
+                    );
                 })
                 .addOnFailureListener(e ->
                         Toast.makeText(
@@ -467,23 +743,38 @@ public class GestaoAvisosActivity extends AppCompatActivity {
                 );
     }
 
-    private GradientDrawable criarFundo(String corFundo, String corBorda, int raio) {
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setColor(Color.parseColor(corFundo));
-        drawable.setCornerRadius(dp(raio));
-        drawable.setStroke(dp(1), Color.parseColor(corBorda));
-        return drawable;
+    // =====================================================
+    // UTILITÁRIOS VISUAIS
+    // =====================================================
+    private GradientDrawable criarFundo(
+            String corFundo,
+            String corBorda,
+            int raio
+    ) {
+        GradientDrawable fundo = new GradientDrawable();
+
+        fundo.setColor(Color.parseColor(corFundo));
+        fundo.setCornerRadius(dp(raio));
+
+        fundo.setStroke(
+                dp(1),
+                Color.parseColor(corBorda)
+        );
+
+        return fundo;
     }
 
     private String valorSeguro(String texto) {
         if (texto == null || texto.trim().isEmpty()) {
             return "Não informado";
         }
-
         return texto;
     }
 
     private int dp(int valor) {
-        return (int) (valor * getResources().getDisplayMetrics().density);
+        return (int) (
+                valor * getResources()
+                        .getDisplayMetrics().density
+        );
     }
 }

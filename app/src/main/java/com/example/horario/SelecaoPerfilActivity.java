@@ -1,11 +1,11 @@
 package com.example.horario;
 
-import android.os.Bundle;
 import android.content.Intent;
+import android.os.Bundle;
 import android.widget.ImageView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.google.android.material.card.MaterialCardView;
 
 public class SelecaoPerfilActivity extends AppCompatActivity {
@@ -20,38 +20,39 @@ public class SelecaoPerfilActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_selecao_perfil);
 
-        // Inicializar os componentes
+        // INICIALIZAR COMPONENTES
         btnVoltar = findViewById(R.id.btnVoltar);
-        cardAluno = findViewById(R.id.cardAluno);
-        cardAdministrativo = findViewById(R.id.cardAdministrativo);
 
-        // Botão voltar
+        cardAluno = findViewById(R.id.cardAluno);
+
+        cardAdministrativo =
+                findViewById(R.id.cardAdministrativo);
+
+        // BOTÃO VOLTAR
         btnVoltar.setOnClickListener(v -> {
             finish();
         });
 
-        // Perfil Aluno
+        // PERFIL ALUNO
         cardAluno.setOnClickListener(v -> {
 
-            Toast.makeText(
+            Intent intent = new Intent(
                     SelecaoPerfilActivity.this,
-                    "Perfil Aluno selecionado!",
-                    Toast.LENGTH_SHORT
-            ).show();
+                    Buscar_escola.class
+            );
 
-            // Futuramente abrir a tela do aluno
+            startActivity(intent);
         });
 
-        // Perfil Administrativo
+        // PERFIL ADMINISTRATIVO
         cardAdministrativo.setOnClickListener(v -> {
 
-            Toast.makeText(
+            Intent intent = new Intent(
                     SelecaoPerfilActivity.this,
-                    "Perfil Administrativo selecionado!",
-                    Toast.LENGTH_SHORT
-            ).show();
+                    CadastroActivity.class
+            );
 
-            // Futuramente abrir a tela de cadastro/login
+            startActivity(intent);
         });
     }
 }
