@@ -79,6 +79,8 @@
             </LinearLayout>
 
             <!-- TÍTULO -->
+
+            <!-- SUBTÍTULO -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -89,7 +91,6 @@
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
-            <!-- SUBTÍTULO -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -27,10 +27,11 @@
                 android:id="@+id/btnVoltar"
                 android:layout_width="92dp"
                 android:layout_height="46dp"
-                android:text="← Voltar"
+                android:text="Voltar"
                 android:textAllCaps="false"
                 android:textColor="#1E40AF"
                 android:textSize="13sp"
+                android:textStyle="bold"
                 app:backgroundTint="#EFF6FF"
                 app:cornerRadius="16dp"
                 app:strokeColor="#BFDBFE"
@@ -51,6 +52,7 @@
                 android:layout_width="48dp"
                 android:layout_height="46dp"
                 android:text="×"
+                android:textAllCaps="false"
                 android:textColor="#1E40AF"
                 android:textSize="20sp"
                 app:backgroundTint="#EFF6FF"
@@ -76,7 +78,7 @@
             android:textColor="#64748B"
             android:textSize="14sp" />
 
-        <!-- FORMULÁRIO -->
+        <!-- NOVO COMUNICADO -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -87,6 +89,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- TÍTULO DO AVISO -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -108,10 +111,12 @@
             android:inputType="textCapSentences"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
+            android:singleLine="true"
             android:textColor="#0F172A"
             android:textColorHint="#94A3B8"
             android:textSize="15sp" />
 
+        <!-- DESCRIÇÃO -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -161,6 +166,7 @@
                 android:checked="true"
                 android:text="Normal"
                 android:textColor="#334155"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <RadioButton
@@ -171,11 +177,12 @@
                 android:buttonTint="#DC2626"
                 android:text="Urgente"
                 android:textColor="#334155"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
         </RadioGroup>
 
-        <!-- PUBLICAR -->
+        <!-- PUBLICAR AVISO -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPublicar"
             android:layout_width="match_parent"
@@ -193,7 +200,7 @@
             app:iconPadding="10dp"
             app:iconTint="#FFFFFF" />
 
-        <!-- AVISOS PUBLICADOS -->
+        <!-- CABEÇALHO DOS AVISOS PUBLICADOS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -211,12 +218,14 @@
                 android:textSize="19sp"
                 android:textStyle="bold" />
 
+            <!-- CONTADOR CORRIGIDO -->
             <TextView
                 android:id="@+id/textTotalAvisos"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_badge_vinculo"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_contador_avisos"
                 android:gravity="center"
+                android:minWidth="76dp"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:text="0 avisos"
@@ -226,7 +235,7 @@
 
         </LinearLayout>
 
-        <!-- BUSCAR -->
+        <!-- BUSCAR AVISOS -->
         <EditText
             android:id="@+id/editBuscarAviso"
             android:layout_width="match_parent"
@@ -240,11 +249,12 @@
             android:inputType="text"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
+            android:singleLine="true"
             android:textColor="#0F172A"
             android:textColorHint="#94A3B8"
             android:textSize="14sp" />
 
-        <!-- LISTA DINÂMICA -->
+        <!-- LISTA DE AVISOS DO FIREBASE -->
         <LinearLayout
             android:id="@+id/layoutListaAvisos"
             android:layout_width="match_parent"
@@ -268,4 +278,5 @@
             app:strokeWidth="1dp" />
 
     </LinearLayout>
+
 </ScrollView>

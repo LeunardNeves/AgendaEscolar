@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permissão para acessar o Firebase -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- PERMISSÃO PARA ACESSAR O FIREBASE -->
+    <uses-permission
+        android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"
@@ -11,46 +12,128 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Horario">
 
-        <!-- TELA INICIAL DO APLICATIVO -->
+        <!-- ================================= -->
+        <!-- TELA INICIAL -->
+        <!-- ================================= -->
+
         <activity
             android:name=".WelcomeActivity"
             android:exported="true">
 
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+
+                <action
+                    android:name="android.intent.action.MAIN" />
+
+                <category
+                    android:name="android.intent.category.LAUNCHER" />
+
             </intent-filter>
 
         </activity>
 
+        <!-- ================================= -->
         <!-- SELEÇÃO DE PERFIL -->
+        <!-- ================================= -->
+
         <activity
             android:name=".SelecaoPerfilActivity"
             android:exported="false" />
 
+        <!-- ================================= -->
         <!-- BUSCAR ESCOLA -->
+        <!-- ================================= -->
+
         <activity
             android:name=".Buscar_escola"
             android:exported="false" />
 
+        <!-- ================================= -->
         <!-- CADASTRO -->
+        <!-- ================================= -->
+
         <activity
             android:name=".CadastroActivity"
             android:exported="false" />
 
-        <!-- LOGIN -->
+        <!-- ================================= -->
+        <!-- LOGIN DO ADMINISTRADOR -->
+        <!-- ================================= -->
+
         <activity
             android:name=".LoginActivity"
             android:exported="false" />
 
+        <!-- ================================= -->
         <!-- SELEÇÃO DE CURSO, ANO E TURNO -->
+        <!-- ================================= -->
+
         <activity
             android:name=".MainActivity"
             android:exported="false" />
 
+        <!-- ================================= -->
         <!-- ÁREA DO ALUNO -->
+        <!-- ================================= -->
+
         <activity
             android:name=".AlunoActivity"
+            android:exported="false" />
+
+        <!-- ================================= -->
+        <!-- PAINEL ADMINISTRATIVO -->
+        <!-- ================================= -->
+
+        <activity
+            android:name=".SecretariaActivity"
+            android:exported="false" />
+
+        <!-- ================================= -->
+        <!-- GRADE DE HORÁRIOS -->
+        <!-- ================================= -->
+
+        <activity
+            android:name=".GradeHorarioActivity"
+            android:exported="false" />
+
+        <!-- ================================= -->
+        <!-- CADASTRAR NOVO HORÁRIO -->
+        <!-- ================================= -->
+
+        <activity
+            android:name=".novo_horario"
+            android:exported="false" />
+
+        <!-- ================================= -->
+        <!-- CADASTRAR PROFESSOR -->
+        <!-- ================================= -->
+
+        <activity
+            android:name=".CadastroProfessorActivity"
+            android:exported="false" />
+
+        <!-- ================================= -->
+        <!-- GERENCIAR PROFESSORES -->
+        <!-- ================================= -->
+
+        <activity
+            android:name=".GerenciarProfessores"
+            android:exported="false" />
+
+        <!-- ================================= -->
+        <!-- GERENCIAR AVISOS -->
+        <!-- ================================= -->
+
+        <activity
+            android:name=".GestaoAvisosActivity"
+            android:exported="false" />
+
+        <!-- ================================= -->
+        <!-- ALTERAR SENHA -->
+        <!-- ================================= -->
+
+        <activity
+            android:name=".AlterarSenhaActivity"
             android:exported="false" />
 
     </application>

@@ -20,14 +20,14 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVoltar"
                 android:layout_width="100dp"
                 android:layout_height="46dp"
-                android:text="← Voltar"
+                android:text="Voltar"
                 android:textAllCaps="false"
                 android:textColor="#1E40AF"
                 android:textSize="13sp"
@@ -78,6 +78,7 @@
             android:textSize="18sp"
             android:textStyle="bold" />
 
+        <!-- NOME -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -100,7 +101,7 @@
             android:textColorHint="#94A3B8"
             android:textSize="15sp" />
 
-        <!-- VINCULAÇÃO -->
+        <!-- VINCULAR À GRADE -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -142,7 +143,7 @@
             android:textColorHint="#94A3B8"
             android:textSize="15sp" />
 
-        <!-- MATÉRIA -->
+        <!-- DISCIPLINA -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -190,7 +191,7 @@
             android:textColorHint="#94A3B8"
             android:textSize="15sp" />
 
-        <!-- DIA -->
+        <!-- DIA DA SEMANA -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -263,28 +264,40 @@
             android:orientation="vertical"
             android:padding="18dp">
 
-            <TextView
+            <!-- CABEÇALHO DOS VÍNCULOS -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Vínculos adicionados"
-                android:textColor="#1E3A8A"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/textTotalVinculos"
-                android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_badge_vinculo"
-                android:gravity="center"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:text="0 vínculo"
-                android:textColor="#1E40AF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Vínculos adicionados"
+                    android:textColor="#1E3A8A"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
 
+                <!-- CONTADOR -->
+                <TextView
+                    android:id="@+id/textTotalVinculos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_contador_avisos"
+                    android:gravity="center"
+                    android:minWidth="85dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="0 vínculos"
+                    android:textColor="#1E40AF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+            <!-- LISTA DINÂMICA -->
             <LinearLayout
                 android:id="@+id/layoutVinculos"
                 android:layout_width="match_parent"
@@ -294,7 +307,7 @@
 
         </LinearLayout>
 
-        <!-- SALVAR -->
+        <!-- SALVAR PROFESSOR -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSalvarProfessor"
             android:layout_width="match_parent"
@@ -309,4 +322,5 @@
             app:cornerRadius="18dp" />
 
     </LinearLayout>
+
 </ScrollView>
